@@ -41,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-Der Produktionsbuild prüft die Typen, führt die Modelltests aus und erstellt eine eigenständige HTML-Datei. Der Browsertest verwendet eine lokale Chrome-Installation.
+Der Produktionsbuild prüft die Typen, führt 25 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Die 20 Browsertests verwenden eine lokale Chrome-Installation.
 
 ```sh
 npm run build
@@ -52,21 +52,22 @@ Die aktuelle portable Fassung liegt nach dem Build in `dist/EnergieKlar.html`. D
 
 ## Unity und WebGL
 
-Die portable Ansicht zeichnet das Dreiecksmodell lokal in einem Canvas mit Tiefenpuffer. Unity verwendet dieselben 3.026 Dreiecke, eine orthografische Kamera und vier auswählbare Objekte. [EnergyRoom.cs](Unity/Assets/EnergyRoom.cs) verwaltet die Auswahl. Alle Kosten berechnet [energy.ts](src/energy.ts). So bleiben Tarif und Rundungsregeln an einer Stelle.
+Die portable Ansicht zeichnet das Dreiecksmodell lokal in einem Canvas mit Tiefenpuffer. Unity verwendet dieselben 3.026 Dreiecke, eine orthografische Kamera und vier auswählbare Objekte. [EnergyRoom.cs](Unity/Assets/EnergyRoom.cs) verwaltet die Auswahl. Alle Kosten berechnet [energy.ts](src/energy.ts). So bleiben Tarif und Rundungsregeln an einer Stelle. Der Test im Play-Modus mit Unity 6000.5.3f1 bestätigte das Modell, den Shader und die Auswahl aller vier Geräte aus jeweils drei Blickwinkeln.
 
-1. `Unity/` mit Unity **6000.5.3f1** und installiertem Web-Build-Modul öffnen. Die Szene [Wohnung.unity](Unity/Assets/Wohnung.unity) laden und Play starten. Die Geometrie entsteht beim Start.
+1. `Unity/` mit Unity **6000.5.3f1** und installiertem Web-Build-Modul öffnen. Die Szene [Wohnung.unity](Unity/Assets/Wohnung.unity) laden und Play starten. Die Geometrie entsteht beim Start. Für den [Szenentest](Unity/Assets/Editor/EnergyRoomCheck.cs) den Play-Modus beenden und **EnergieKlar → Test apartment in Play Mode** wählen. Das Ergebnis steht in `Unity/Logs/RoomCheck.txt`. Bei Erfolg speichert Unity die Kameraansicht in `Unity/Logs/Apartment.png`.
 2. Unter Build Profiles die Plattform Web wählen. Über **EnergieKlar → Build WebGL** einen unkomprimierten Build in `Unity/Build/Room` erstellen.
 3. Im Projektstamm die folgenden Befehle in dieser Reihenfolge ausführen. Der Web-Build wird nach dem Vite-Build eingebunden, da Vite das Ausgabeverzeichnis neu erstellt.
 
 ```sh
 npm run build
 node scripts/integrate.mjs
+node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 
 Die angezeigte lokale Adresse mit `/?unity=1` öffnen und das Energie-Labor aufrufen. Sobald der eingebettete Player bereit ist, erscheint „Unity WebGL“. Bei einem Ladefehler bleibt die lokale Ansicht nutzbar. Die Anwendung akzeptiert Auswahlmeldungen ausschließlich aus dem erwarteten Fenster derselben Herkunft mit passender Versionsnummer und gültiger Geräte-ID.
 
-**Prüfstand** · Die C#-Quellen wurden für Editor und Web-Player gegen die Unity-Assemblies kompiliert. Der vollständige Unity-Build und ein Test im laufenden Player stehen noch aus. Der Download enthält die funktionsfähige portable Ansicht und den Unity-Quellcode.
+**Prüfstand** · Der [WebGL-Test](scripts/test-webgl.mjs) lädt den exportierten Unity-Player in Chrome bei 320, 390 und 1.440 Pixeln Fensterbreite. Er prüft die vier Geräte, die Reaktion auf die Gerätetasten und den Blickwinkel sowie die Prognose von 92,44 €. Der Download enthält die funktionsfähige portable Ansicht und den Unity-Quellcode.
 
 ### Modell bearbeiten
 

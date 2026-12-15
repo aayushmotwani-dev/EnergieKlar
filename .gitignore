@@ -22,3 +22,7 @@ research/*.csv
 *.pdf
 *.fig
 .DS_Store
+
+# Editor-local diagnostics and package manager UI preferences
+Unity/Assets/Editor/LocalCheckRunner.cs*
+Unity/ProjectSettings/PackageManagerSettings.asset

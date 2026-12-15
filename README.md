@@ -56,7 +56,7 @@ npm run build
 npm run test:ui
 ```
 
-The build runs TypeScript checks and Vitest, then creates `dist/EnergieKlar.html`. The Playwright suite uses installed Chrome. It covers the main screens at six viewport widths from 320 to 1,440 pixels, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
+The build runs TypeScript checks and 25 Vitest tests, then creates `dist/EnergieKlar.html`. The 20 Playwright tests use Google Chrome. They cover the main screens at six viewport widths from 320 to 1,440 pixels, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
 
 ## Architecture
 
@@ -70,16 +70,17 @@ The build runs TypeScript checks and Vitest, then creates `dist/EnergieKlar.html
 
 ### Optional Unity build
 
-The portable demo runs independently of Unity. The C# sources compiled against the Unity assemblies for the Editor and Web player configurations. A full Unity WebGL build and live player test remain unverified.
+The portable demo runs independently of Unity. The Play Mode check passed in Unity 6000.5.3f1. It verified the 3,026-triangle mesh, shader, camera and all 12 combinations of appliance and viewing angle. The separate [WebGL test](scripts/test-webgl.mjs) loads the exported player in Chrome at widths of 320, 390 and 1,440 pixels. It selects each appliance in the scene, checks that the buttons and angle slider change the rendered image while the page has focus, and verifies the €92.44 forecast.
 
-1. Open `Unity/` in Unity **6000.5.3f1** with Web Build Support installed.
-2. Open [Wohnung.unity](Unity/Assets/Wohnung.unity) and press Play. The apartment appears at runtime.
+1. In Unity Hub, choose **Add → Add project from disk** and select the `Unity/` folder inside this repository. Open it with Unity **6000.5.3f1** and Web Build Support installed.
+2. Open [Wohnung.unity](Unity/Assets/Wohnung.unity) and press Play. The apartment appears at runtime. To run the [scene check](Unity/Assets/Editor/EnergyRoomCheck.cs), exit Play Mode and choose **EnergieKlar → Test apartment in Play Mode**. It checks all four appliance targets at three camera angles, verifies the shader and mesh, and writes the result to `Unity/Logs/RoomCheck.txt`. A successful run saves the camera view to `Unity/Logs/Apartment.png`.
 3. Switch the active Build Profile to Web and select **EnergieKlar → Build WebGL**. This creates an uncompressed player under `Unity/Build/Room`.
 4. Run these commands in order. Vite clears its output directory on each build.
 
 ```sh
 npm run build
 node scripts/integrate.mjs
+node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 

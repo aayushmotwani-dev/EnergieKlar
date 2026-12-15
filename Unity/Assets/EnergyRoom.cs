@@ -30,6 +30,11 @@ public sealed class EnergyRoom : MonoBehaviour
     }
     void Awake()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // The parent page owns the slider and device buttons. Keep rendering while it has focus.
+        Application.runInBackground = true;
+        Application.targetFrameRate = 30;
+#endif
         gameObject.name = "EnergyRoom";
         view = new GameObject("Wohnung").AddComponent<Camera>();
         view.transform.SetParent(transform,false);
