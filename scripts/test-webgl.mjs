@@ -58,13 +58,19 @@ try {
       await expect(room).toHaveAttribute("aria-label", "Apartment");
       await expect(label).toHaveText("Dryer");
       await expect(page.getByLabel("Viewing angle")).toHaveValue("33");
+      const player = await room.elementHandle();
+      await page.locator(".themeSwitch").click();
+      await expect(label).toHaveText("Dryer");
+      await expect(page.getByLabel("Viewing angle")).toHaveValue("33");
+      expect(await player.evaluate(canvas => canvas.isConnected)).toBe(true);
+      await page.locator(".themeSwitch").click();
       await page.getByRole("button", { name: "Deutsch", exact: true }).click();
       await expect(room).toHaveAttribute("aria-label", "Wohnung");
       await page.getByLabel("Trockengänge verringern").click();
       await page.getByText("In Prognose übernehmen").click();
       await expect(page.locator(".heroSum")).toContainText("92,44");
       expect(errors).toEqual([]);
-      console.log("PASS", width, "Unity WebGL, German/English, four selections, camera and dryer forecast");
+      console.log("PASS", width, "Unity WebGL, German/English, both themes, four selections, camera and dryer forecast");
     } catch (e) {
       await page.locator(".ekRoom").screenshot({ path: "test-results/unity-" + width + ".png", timeout: 3000 }).catch(() => {});
       throw e;

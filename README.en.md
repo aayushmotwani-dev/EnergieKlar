@@ -10,6 +10,10 @@ EnergieKlar lets you try both choices on the same fictional account. The dashboa
 
 ![English dashboard showing the €104 balance, €944 annual cost and monthly consumption chart](docs/overview.png)
 
+**Light and dark modes** · The app follows your device’s appearance until you choose a theme. Select the moon or sun next to the language switch to change it without losing your edits. Your browser saves the choice when storage is available.
+
+[Preview the dashboard in dark mode (German)](docs/nacht.png)
+
 ## Try it offline
 
 [Download the standalone HTML file](https://raw.githubusercontent.com/aayushmotwani-dev/EnergieKlar/main/EnergieKlar.html) and open it in a browser. If the browser displays source text, save the file with the `.html` extension first. No installation, account or external data is required. For a live demo, open the downloaded file in a current desktop browser. If a viewer blocks JavaScript, the file includes a static summary. Some email clients block HTML attachments entirely.
@@ -58,7 +62,7 @@ npm run build
 npm run test:ui
 ```
 
-The build runs TypeScript checks and 25 Vitest tests, then creates `dist/EnergieKlar.html`. The 36 Playwright tests use Google Chrome. They cover the main screens at viewport widths from 320 to 1,440 pixels, language switching, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
+The build runs TypeScript checks and 25 Vitest tests, then creates `dist/EnergieKlar.html`. The 40 Playwright tests use Google Chrome. They cover the main screens at viewport widths from 320 to 1,440 pixels, both themes, language switching, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
 
 ## Architecture
 

@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f7f5" />
+    <meta name="theme-color" content="#f3f7f5" />
+    <script>
+      (() => {
+        let theme;
+        try { theme = localStorage.getItem("energieklar.theme"); } catch {}
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <meta name="robots" content="noindex" />
     <link rel="icon" href="data:," />
     <title>EnergieKlar · Strom verstehen</title>
@@ -16,7 +26,7 @@
           max-width: 34rem;
           margin: 8vh auto;
           padding: 24px;
-          color: #073d33;
+          color: inherit;
           font:
             17px/1.5 system-ui,
             sans-serif;

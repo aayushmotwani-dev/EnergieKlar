@@ -33,14 +33,52 @@ export function Landscape() {
           <stop offset="1" stopColor="#75b379" />
         </linearGradient>
       </defs>
-      <circle cx="345" cy="93" r="52" fill="#ffda74" />
-      <path
-        d="M350 119q5-10 18-9 10-19 31-10 16-1 19 10 16-4 22 9zM147 83q7-6 15-6 8-20 29-8 9-2 16 6 14 0 18 8Z"
-        fill="#fff"
-        opacity=".76"
-      />
-      <g stroke="#316960" strokeWidth="2.1" strokeLinecap="round">
-        <path d="M260 67q6-1 9 5 1-7 8-9M279 48q4-1 7 3 2-6 7-6M237 53q4-1 7 4 2-5 7-6" />
+      <g className="daySky">
+        <circle cx="345" cy="93" r="78" fill="#fff3ba" opacity=".23" />
+        <circle cx="345" cy="93" r="62" fill="#fff6c1" opacity=".5" />
+        <circle cx="345" cy="93" r="52" fill="#ffda74" />
+        <path
+          d="M350 119q5-10 18-9 10-19 31-10 16-1 19 10 16-4 22 9zM147 83q7-6 15-6 8-20 29-8 9-2 16 6 14 0 18 8Z"
+          fill="#fff"
+          opacity=".76"
+        />
+        <g stroke="#316960" strokeWidth="2.1" strokeLinecap="round">
+          <path d="M260 67q6-1 9 5 1-7 8-9M279 48q4-1 7 3 2-6 7-6M237 53q4-1 7 4 2-5 7-6" />
+        </g>
+      </g>
+      <g className="nightSky">
+        <circle cx="359" cy="75" r="62" fill="#adfaff" opacity=".055" />
+        <circle cx="359" cy="75" r="44" fill="#adfaff" opacity=".09" />
+        <path d="M373 47a32 32 0 1 0 17 39 30 30 0 0 1-17-39Z" fill="#fff4cc" />
+        {[
+          [116, 62],
+          [166, 107],
+          [173, 34],
+          [211, 76],
+          [259, 37],
+          [292, 93],
+          [312, 26],
+          [419, 46],
+          [446, 87],
+          [398, 125],
+          [75, 125],
+          [242, 109],
+          [457, 22],
+          [199, 118],
+        ].map(([x, y], i) => (
+          <circle
+            key={x}
+            cx={x}
+            cy={y}
+            r={i % 3 === 0 ? 1.9 : 1.15}
+            fill="#d4f7ff"
+            opacity=".85"
+          />
+        ))}
+        <path
+          fill="#fff2bf"
+          d="M212 36l2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm86 19 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm126 16 1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5Z"
+        />
       </g>
       <path
         d="M0 320Q95 124 189 149T300 145Q341 127 387 141T480 112V320H30"
@@ -53,7 +91,7 @@ export function Landscape() {
       <g fill="#fafff0" stroke="#fafff0" strokeLinejoin="round" strokeWidth="2">
         {[
           [142, 125, 1],
-          [96, 161, 0.65],
+          [112, 161, 0.63],
         ].map(([x, y, s]) => (
           <g
             key={x}

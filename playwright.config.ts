@@ -6,6 +6,7 @@ export default defineConfig({
   use: {
     channel: process.env.EK_BROWSER || "chrome",
     headless: true,
+    offline: true,
     launchOptions: {
       args: [
         "--disable-background-networking",

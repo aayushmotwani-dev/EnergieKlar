@@ -1,3 +1,4 @@
+import { ThemeSwitch } from "./ThemeSwitch";
 import { LanguageProvider, LanguageSwitch, useLocale } from "./locale";
 import Room from "./Room";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -475,9 +476,9 @@ function Counter({
         onChange={(e) => clamp(Number(e.target.value))}
         style={{
           background:
-            "linear-gradient(to right,#087456 " +
+            "linear-gradient(to right,var(--green) " +
             (n / max) * 100 +
-            "%, #d7e3de " +
+            "%, var(--track) " +
             (n / max) * 100 +
             "%)",
         }}
@@ -1013,6 +1014,7 @@ function App() {
           </nav>
           <div className="utilities">
             <LanguageSwitch />
+            <ThemeSwitch />
             <button
               title={t("Hilfe zur Demo", "Demo help")}
               className="iconbtn"

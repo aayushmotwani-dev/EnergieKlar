@@ -6,6 +6,10 @@
 
 ![Stromübersicht mit 104 Euro erwarteter Nachzahlung und monatlichen Verbrauchswerten](docs/uebersicht.png)
 
+**Hell oder dunkel** · Die App übernimmt beim ersten Start die Systemeinstellung. Mit dem Mond oder der Sonne oben neben der Sprachauswahl lässt sich die Ansicht jederzeit wechseln. Eingaben bleiben erhalten. Der Browser speichert die Auswahl, sofern möglich.
+
+[Stromübersicht im dunklen Modus ansehen](docs/nacht.png)
+
 ## In einer Minute ausprobieren
 
 Beim ersten Öffnen startet die App auf Deutsch. Oben lässt sich die Sprache über **Deutsch** und **English** wechseln, auf kleinen Bildschirmen über **DE** und **EN**. Die aktuelle Ansicht, alle Eingaben und die Prognose bleiben erhalten. Wenn der Browser die lokale Speicherung zulässt, merkt er sich die Sprachwahl.
@@ -43,14 +47,14 @@ npm ci
 npm run dev
 ```
 
-Der Produktionsbuild prüft die Typen, führt 25 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Die 36 Browsertests verwenden eine lokale Chrome-Installation.
+Der Produktionsbuild prüft die Typen, führt 25 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Die 40 Browsertests verwenden eine lokale Chrome-Installation.
 
 ```sh
 npm run build
 npm run test:ui
 ```
 
-Die aktuelle portable Fassung liegt nach dem Build in `dist/EnergieKlar.html`. Die Tests prüfen unter anderem den Sprachwechsel, Fensterbreiten von 320 bis 1.440 Pixeln, Tastaturbedienung, Eingabefehler, Szenariowechsel, Rundung und die Auswahl im Raum. Der Test für die Kommunikation mit dem eingebetteten Player simuliert die Gegenstelle.
+Die aktuelle portable Fassung liegt nach dem Build in `dist/EnergieKlar.html`. Die Tests prüfen unter anderem den Sprachwechsel, beide Farbmodi, Fensterbreiten von 320 bis 1.440 Pixeln, Tastaturbedienung, Eingabefehler, Szenariowechsel, Rundung und die Auswahl im Raum. Der Test für die Kommunikation mit dem eingebetteten Player simuliert die Gegenstelle.
 
 ## Unity und WebGL
 
