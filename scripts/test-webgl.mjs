@@ -8,9 +8,14 @@ if (!existsSync("dist/Room/host.html"))
 const host = await preview({ preview: { host: "127.0.0.1", port: 0 } });
 let browser;
 try {
-  browser = await chromium.launch({ channel: process.env.EK_BROWSER || "chrome" });
+  browser = await chromium.launch({
+    channel: process.env.EK_BROWSER || "chrome",
+    args: ["--disable-background-networking", "--disable-sync", "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"],
+  });
   for (const width of [1440, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, locale: "de-DE" });
+    await page.route("**/*", route => route.request().url().startsWith(host.resolvedUrls.local[0])
+      ? route.continue() : route.abort());
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.on("console", m => {
@@ -49,11 +54,17 @@ try {
       await expect(slider).toHaveValue("33");
       await expect.poll(isOriginal).toBe(false);
       await expect(slider).toBeFocused();
+      await page.getByRole("button", { name: "English", exact: true }).click();
+      await expect(room).toHaveAttribute("aria-label", "Apartment");
+      await expect(label).toHaveText("Dryer");
+      await expect(page.getByLabel("Viewing angle")).toHaveValue("33");
+      await page.getByRole("button", { name: "Deutsch", exact: true }).click();
+      await expect(room).toHaveAttribute("aria-label", "Wohnung");
       await page.getByLabel("Trockengänge verringern").click();
       await page.getByText("In Prognose übernehmen").click();
       await expect(page.locator(".heroSum")).toContainText("92,44");
       expect(errors).toEqual([]);
-      console.log("PASS", width, "Unity WebGL, four selections, camera and dryer forecast");
+      console.log("PASS", width, "Unity WebGL, German/English, four selections, camera and dryer forecast");
     } catch (e) {
       await page.locator(".ekRoom").screenshot({ path: "test-results/unity-" + width + ".png", timeout: 3000 }).catch(() => {});
       throw e;

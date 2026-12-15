@@ -5,12 +5,6 @@ export const scenario = {
   remainingMonths: 4,
   currentMonthlyCents: 7000,
 } as const;
-export const money = (cents: number) =>
-  new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
-    cents / 100,
-  );
-export const decimal = (n: number, digits = 2) =>
-  new Intl.NumberFormat("de-DE", { maximumFractionDigits: digits }).format(n);
 export const history = [240, 215, 200, 180, 170, 160, 170] as const;
 export const meterStart = 12500;
 export const july = meterStart + history.reduce((s, n) => s + n, 0);
@@ -57,34 +51,26 @@ export const recommendedMonthlyCents = installment(
 export const appliances = [
   {
     id: "dryer",
-    name: "Wäschetrockner",
     kwhPerUse: 2,
     uses: 3,
-    unit: "Trockengänge",
     max: 14,
   },
   {
     id: "washer",
-    name: "Waschmaschine",
     kwhPerUse: 0.65,
     uses: 4,
-    unit: "Waschgänge",
     max: 14,
   },
   {
     id: "tv",
-    name: "Fernseher",
     kwhPerUse: 0.1,
     uses: 21,
-    unit: "Stunden",
     max: 112,
   },
   {
     id: "light",
-    name: "Beleuchtung",
     kwhPerUse: 0.04,
     uses: 35,
-    unit: "Stunden",
     max: 168,
   },
 ] as const;
@@ -118,15 +104,30 @@ export function change(uses: Uses, period = weeks) {
       Math.round((Math.abs(wh) * tariff.centsPerKwh) / 1000) * Math.sign(wh),
   };
 }
-export function meterError(raw: string, previous: number, confirmed = false) {
-  if (!raw.trim()) return "Bitte geben Sie Ihren Zählerstand ein.";
+export function meterError(
+  raw: string,
+  previous: number,
+  confirmed = false,
+  lang: "de" | "en" = "de",
+) {
+  const en = lang === "en";
+  if (!raw.trim())
+    return en
+      ? "Enter your meter reading."
+      : "Bitte geben Sie Ihren Zählerstand ein.";
   if (!/^\d{1,8}$/.test(raw.trim()))
-    return "Bitte geben Sie bis zu acht Ziffern ohne Punkte oder Kommas ein, zum Beispiel 14021.";
+    return en
+      ? "Enter up to eight digits without punctuation, for example 14021."
+      : "Bitte geben Sie bis zu acht Ziffern ohne Punkte oder Kommas ein, zum Beispiel 14021.";
   const value = Number(raw);
   if (value < previous)
-    return "Der Stand liegt unter dem Juli-Wert. Prüfen Sie Zählernummer und Register. Zählerwechsel und Überlauf sind in dieser Demo nicht abgebildet.";
+    return en
+      ? "This reading is lower than July’s. Check the meter number and register. This demo does not cover replacement meters or rollovers."
+      : "Der Stand liegt unter dem Juli-Wert. Prüfen Sie Zählernummer und Register. Zählerwechsel und Überlauf sind in dieser Demo nicht abgebildet.";
   if (value - previous > 5000 && !confirmed)
-    return "Der Verbrauch ist ungewöhnlich hoch. Bitte prüfen Sie den Wert.";
+    return en
+      ? "Usage is unusually high. Please check the reading."
+      : "Der Verbrauch ist ungewöhnlich hoch. Bitte prüfen Sie den Wert.";
   return "";
 }
 export function project(reading: number, monthly: number, uses: Uses) {

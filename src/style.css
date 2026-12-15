@@ -1301,3 +1301,104 @@ dd {
     max-width: 100%;
   }
 }
+
+/* Keep both language choices reachable beside help on all screen sizes. */
+.languages {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  background: #f0f5f3;
+  border: 1px solid #dfe9e5;
+  border-radius: 24px;
+}
+.languages button {
+  min-height: 28px;
+  padding: 0 11px;
+  color: #435d56;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 20px;
+}
+.languages [aria-pressed="true"] {
+  background: #07533f;
+  color: #fff;
+}
+.languages .shortName {
+  display: none;
+}
+@media (min-width: 831px) and (max-width: 1220px), (max-width: 520px) {
+  .languages .fullName {
+    display: none;
+  }
+  .languages .shortName {
+    display: inline;
+  }
+  .languages button {
+    padding: 0 8px;
+    min-width: 36px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 831px) and (max-width: 1270px) {
+  .top {
+    gap: 8px;
+  }
+  .utilities {
+    gap: 5px;
+  }
+  nav {
+    gap: 14px;
+  }
+}
+@media (min-width: 831px) and (max-width: 1040px) {
+  nav svg {
+    display: none;
+  }
+  nav {
+    gap: 11px;
+  }
+  .top .demo {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 460px) {
+  .utilities {
+    gap: 4px;
+  }
+  .utilities .demo {
+    font-size: 12px;
+    padding: 7px 8px;
+    gap: 4px;
+  }
+  .demo i {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .logo {
+    font-size: 17px;
+    gap: 5px;
+  }
+  .logo span {
+    width: 26px;
+    height: 29px;
+  }
+  .languages button {
+    min-width: 32px;
+    padding: 0 6px;
+  }
+  .utilities {
+    gap: 2px;
+  }
+  .utilities .demo {
+    padding: 7px 6px;
+  }
+  .utilities .demo svg {
+    display: none;
+  }
+}
+@media print {
+  html:lang(en) .intro:after {
+    content: "EnergieKlar · Sample electricity bill";
+  }
+}

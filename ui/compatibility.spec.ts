@@ -11,7 +11,9 @@ test("the saved file explains how to open a blocked preview", async ({
   try {
     await page.goto(file);
     await expect(page.getByText("104,00 €")).toBeVisible();
-    await expect(page.getByText(/JavaScript/)).toBeVisible();
+    await expect(page.getByText(/mit JavaScript/)).toBeVisible();
+    await page.locator("summary").click();
+    await expect(page.getByText(/JavaScript enabled/)).toBeVisible();
   } finally {
     await page.close();
   }

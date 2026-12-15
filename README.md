@@ -1,81 +1,64 @@
 # EnergieKlar
 
-**English** · [Deutsch](README.de.md)
+**Deutsch** · [English](README.en.md)
 
-A household expects a **€104 electricity bill at year-end** after its monthly payments. Would paying more each month save money? What would change if the household ran the dryer less often?
+**Was ändert sich an meiner Stromrechnung, wenn ich mehr vorauszahle oder weniger verbrauche?** EnergieKlar zeigt beides am selben fiktiven Haushalt. Der Prototyp verbindet eine Jahresprognose mit einem interaktiven 3D-Modell der Wohnung.
 
-EnergieKlar lets you try both choices on the same fictional account. The German-language interface shows annual cost, payments and the remaining balance side by side. The interactive apartment lets you choose appliances and see how weekly habits affect the forecast.
+![Stromübersicht mit 104 Euro erwarteter Nachzahlung und monatlichen Verbrauchswerten](docs/uebersicht.png)
 
-![German dashboard showing the €104 balance, €944 annual cost and monthly consumption chart](docs/uebersicht.png)
+## In einer Minute ausprobieren
 
-## Try it offline
+Beim ersten Öffnen startet die App auf Deutsch. Oben lässt sich die Sprache über **Deutsch** und **English** wechseln, auf kleinen Bildschirmen über **DE** und **EN**. Die aktuelle Ansicht, alle Eingaben und die Prognose bleiben erhalten. Wenn der Browser die lokale Speicherung zulässt, merkt er sich die Sprachwahl.
 
-[Download the standalone HTML file](https://raw.githubusercontent.com/aayushmotwani-dev/EnergieKlar/main/EnergieKlar.html) and open it in a browser. If the browser displays source text, save the file with the `.html` extension first. No installation, account or external data is required. For a live demo, open the downloaded file in a current desktop browser. If a viewer blocks JavaScript, the file includes a static summary. Some email clients block HTML attachments entirely.
+Die Datei [EnergieKlar.html](https://raw.githubusercontent.com/aayushmotwani-dev/EnergieKlar/main/EnergieKlar.html) herunterladen und lokal im Browser öffnen. Falls der Browser den Quelltext anzeigt, die Datei zuerst mit der Endung `.html` speichern. Die Demo funktioniert ohne Anmeldung, Server und externe Daten. **Demo → Ausgangswerte wiederherstellen** setzt alle Eingaben zurück. Vor jedem Beispiel mit den Ausgangswerten starten.
 
-Start each experiment from **Demo → Ausgangswerte wiederherstellen** or reload the page.
-
-| Experiment | What to do in the app | Annual cost | Balance due |
+| Experiment | Bedienung | Jahreskosten | Nachzahlung |
 | --- | --- | ---: | ---: |
-| Baseline | Open **Übersicht** | €944.00 | €104.00 |
-| Increase monthly payments | Under **Abschlag**, accept €96 for each remaining month | €944.00 | €0.00 |
-| Reduce consumption | In **Energie-Labor**, lower **Wäschetrockner** from three cycles a week to two, then select **In Prognose übernehmen** | €932.44 | €92.44 |
-| Correct a meter reading | Under **Zählerstand**, enter `014100` for August and update the forecast | €970.86 | €130.86 |
+| Ausgangslage am 31. August 2026 | Übersicht öffnen | 944,00 € | 104,00 € |
+| Vorauszahlungen erhöhen | Unter „Abschlag“ 96 € für die vier übrigen Monate übernehmen | 944,00 € | 0,00 € |
+| Verbrauch senken | Im Energie-Labor den Trockner von drei auf zwei Durchgänge pro Woche stellen und in die Prognose übernehmen | 932,44 € | 92,44 € |
+| Zählerstand korrigieren | Für August 014100 eintragen und die Prognose aktualisieren | 970,86 € | 130,86 € |
 
-Increasing the payment spreads the same annual cost over the remaining months. Reducing dryer use cuts the cost by €11.56. The meter correction changes the measured consumption for August. All three experiments leave the sample 2025 invoice unchanged.
+Die erste Änderung verteilt die Zahlung anders. Nur die beiden anderen verändern den erwarteten Jahresverbrauch. Die Musterrechnung für 2025 bleibt in allen drei Fällen gleich.
 
-## Explore the apartment
+## Energie-Labor
 
-Select **Energie-Labor → Gerät in 3D auswählen**. Click the dryer, washing machine, TV or lamp. Adjust the view with **Blickwinkel**. The four buttons below the room provide the same selection by keyboard. You can experiment with several devices before applying the changes.
+Unter **Energie-Labor → Gerät in 3D auswählen** lässt sich der Blickwinkel ändern. Ein Klick auf Trockner, Waschmaschine, Fernseher oder Stehlampe öffnet die passenden Einstellungen. Die vier Gerätetasten unter der Wohnung ermöglichen dieselbe Auswahl per Tastatur. Erst „In Prognose übernehmen“ ändert die Übersicht.
 
-![Apartment with two laundry appliances, a TV, a floor lamp and a camera angle control](docs/wohnung.png)
+![Interaktive Wohnung mit ausgewähltem Wäschetrockner und Blickwinkelregler](docs/wohnung.png)
 
-## How the forecast works
+### Wie die Prognose rechnet
 
-The scenario starts on 31 August 2026. All figures are illustrative.
+- Ausgangswert 2.400 kWh × 0,34 €/kWh + 128 € Grundpreis = 944 €. Bereits gezahlt sind 560 €. Geplant sind vier weitere Abschläge à 70 €.
+- Ein entfallener Trockengang pro Woche spart im Beispiel 2 kWh × 17 Wochen = 34 kWh. Bis Jahresende entspricht das 11,56 €. Der 52-Wochen-Vergleich wird separat ausgewiesen.
+- Ein Zählerstand unter dem Juli-Wert von 13.835 kWh wird abgelehnt. Eine Differenz über 5.000 kWh erfordert eine Bestätigung. Diese Schwelle ist eine Annahme der Demo.
+- Der Prototyp verwendet einen einzelnen Stromzähler und einen konstanten Tarif. Einspeisung, Zählerwechsel und zeitvariable Preise sind nicht modelliert. Es werden keine Vertragsdaten geändert.
 
-- **Annual cost** comes to 2,400 kWh × €0.34/kWh + €128 fixed charge = **€944**.
-- **Payments** include €560 already paid and four planned payments of €70. That leaves €104 outstanding. Paying €96 for each of the four months covers the full amount.
-- **Appliance changes** affect 17 full weeks. One fewer 2 kWh dryer cycle a week saves 34 kWh. The separate 52-week comparison is for context.
-- **Meter validation** rejects readings below July’s 13,835 kWh. An increase above 5,000 kWh requires confirmation. This threshold is specific to the demo.
+## Lokale Entwicklung
 
-The model assumes a single import meter and a fixed tariff. It excludes feed-in, time-of-use pricing and meter replacement. The app never changes a real energy contract.
-
-## Run locally
-
-Tested on Windows with Node.js 24 and Google Chrome.
+Getestet mit Node.js 24 und Chrome unter Windows. Im Projektstamm ausführen.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-For a production build and the browser suite, run the following from the repository root.
+Der Produktionsbuild prüft die Typen, führt 25 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Die 36 Browsertests verwenden eine lokale Chrome-Installation.
 
 ```sh
 npm run build
 npm run test:ui
 ```
 
-The build runs TypeScript checks and 25 Vitest tests, then creates `dist/EnergieKlar.html`. The 24 Playwright tests use Google Chrome. They cover the main screens at six viewport widths from 320 to 1,440 pixels, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
+Die aktuelle portable Fassung liegt nach dem Build in `dist/EnergieKlar.html`. Die Tests prüfen unter anderem den Sprachwechsel, Fensterbreiten von 320 bis 1.440 Pixeln, Tastaturbedienung, Eingabefehler, Szenariowechsel, Rundung und die Auswahl im Raum. Der Test für die Kommunikation mit dem eingebetteten Player simuliert die Gegenstelle.
 
-## Architecture
+## Unity und WebGL
 
-| Area | Implementation |
-| --- | --- |
-| Forecast | [energy.ts](src/energy.ts) uses integer cents for money and watt-hours for appliance differences. |
-| Web interface | [main.tsx](src/main.tsx) handles the invoice, meter, payment planner and appliance experiments. |
-| Portable 3D view | [Room.tsx](src/Room.tsx) projects the mesh onto a canvas and uses a depth buffer for visibility and picking. |
-| Unity | [EnergyRoom.cs](Unity/Assets/EnergyRoom.cs) builds the same mesh at runtime and handles camera rotation and appliance selection. |
-| WebGL bridge | [integrate.mjs](scripts/integrate.mjs) generates a same-origin host. The app checks the sender window, origin, message version and device ID. All cost calculations stay in TypeScript. |
+Die portable Ansicht zeichnet das Dreiecksmodell lokal in einem Canvas mit Tiefenpuffer. Unity verwendet dieselben 3.026 Dreiecke, eine orthografische Kamera und vier auswählbare Objekte. [EnergyRoom.cs](Unity/Assets/EnergyRoom.cs) verwaltet die Auswahl. Alle Kosten berechnet [energy.ts](src/energy.ts). So bleiben Tarif und Rundungsregeln an einer Stelle. Der Test im Play-Modus mit Unity 6000.5.3f1 bestätigte das Modell, den Shader und die Auswahl aller vier Geräte aus jeweils drei Blickwinkeln.
 
-### Optional Unity build
-
-The portable demo runs independently of Unity. The Play Mode check passed in Unity 6000.5.3f1. It verified the 3,026-triangle mesh, shader, camera and all 12 combinations of appliance and viewing angle. The separate [WebGL test](scripts/test-webgl.mjs) loads the exported player in Chrome at widths of 320, 390 and 1,440 pixels. It selects each appliance in the scene, checks that the buttons and angle slider change the rendered image while the page has focus, and verifies the €92.44 forecast.
-
-1. In Unity Hub, choose **Add → Add project from disk** and select the `Unity/` folder inside this repository. Open it with Unity **6000.5.3f1** and Web Build Support installed.
-2. Open [Wohnung.unity](Unity/Assets/Wohnung.unity) and press Play. The apartment appears at runtime. To run the [scene check](Unity/Assets/Editor/EnergyRoomCheck.cs), exit Play Mode and choose **EnergieKlar → Test apartment in Play Mode**. It checks all four appliance targets at three camera angles, verifies the shader and mesh, and writes the result to `Unity/Logs/RoomCheck.txt`. A successful run saves the camera view to `Unity/Logs/Apartment.png`.
-3. Switch the active Build Profile to Web and select **EnergieKlar → Build WebGL**. This creates an uncompressed player under `Unity/Build/Room`.
-4. Run these commands in order. Vite clears its output directory on each build.
+1. In Unity Hub über **Add → Add project from disk** den Ordner `Unity/` auswählen. Das Projekt mit Unity **6000.5.3f1** und installiertem Web-Build-Modul öffnen. Die Szene [Wohnung.unity](Unity/Assets/Wohnung.unity) laden und Play starten. Die Geometrie entsteht beim Start. Für den [Szenentest](Unity/Assets/Editor/EnergyRoomCheck.cs) den Play-Modus beenden und **EnergieKlar → Test apartment in Play Mode** wählen. Das Ergebnis steht in `Unity/Logs/RoomCheck.txt`. Bei Erfolg speichert Unity die Kameraansicht in `Unity/Logs/Apartment.png`.
+2. Unter Build Profiles die Plattform Web wählen. Über **EnergieKlar → Build WebGL** einen unkomprimierten Build in `Unity/Build/Room` erstellen.
+3. Im Projektstamm die folgenden Befehle in dieser Reihenfolge ausführen. Der Web-Build wird nach dem Vite-Build eingebunden, da Vite das Ausgabeverzeichnis neu erstellt.
 
 ```sh
 npm run build
@@ -84,17 +67,23 @@ node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 
-Append `/?unity=1` to the local preview origin and open the apartment. The label **Unity WebGL** indicates a ready player. If the player fails, loses its graphics context or times out, the local 3D view takes over. Choose **Ohne Unity fortfahren** to switch immediately. If the browser also blocks canvas rendering, use the device buttons below the room. These changes preserve your current selections.
+Die angezeigte lokale Adresse mit `/?unity=1` öffnen und das Energie-Labor aufrufen. Sobald der eingebettete Player bereit ist, erscheint „Unity WebGL“. Bei einem Ladefehler oder Verlust des WebGL-Kontexts wechselt die Demo zur lokalen Ansicht. Über **Ohne Unity fortfahren** ist der Wechsel auch sofort möglich. Wenn der Browser die 3D-Ansicht blockiert, bleiben die Gerätetasten nutzbar. Ohne JavaScript zeigt die HTML-Datei eine kurze Zusammenfassung. Die Anwendung akzeptiert Auswahlmeldungen ausschließlich aus dem erwarteten Fenster derselben Herkunft mit passender Versionsnummer und gültiger Geräte-ID.
 
-To edit the apartment, change [room.mjs](Unity/Tools/room.mjs), regenerate the mesh and synchronize the copy used by the browser.
+**Prüfstand** · Der [WebGL-Test](scripts/test-webgl.mjs) lädt den exportierten Unity-Player in Chrome bei 320, 390 und 1.440 Pixeln Fensterbreite. Er prüft den Sprachwechsel, die vier Geräte, die Reaktion auf die Gerätetasten und den Blickwinkel sowie die Prognose von 92,44 €. Die HTML-Datei enthält die portable 3D-Ansicht. Der Unity-Quellcode liegt im Ordner [Unity](Unity/).
+
+### Modell bearbeiten
+
+`Unity/Tools/room.mjs` erzeugt die Geometrie. Nach Änderungen beide Kopien aktualisieren und die Tests erneut ausführen.
 
 ```sh
 node Unity/Tools/room.mjs
 node -e "require('node:fs').copyFileSync('Unity/Assets/Resources/Room.json','src/room.json')"
 ```
 
-## Research and credits
+## Weitere Dateien
 
-The [German study guide](research/Studienleitfaden.html) is a blank template for moderated sessions. No participant results are included. Keep exported notes outside the repository.
+- [Room.tsx](src/Room.tsx) enthält die Projektion, die Auswahl über den Tiefenpuffer und die Anbindung des Players.
+- [Studienleitfaden](research/Studienleitfaden.html) ist eine leere Vorlage für moderierte Tests. Es liegen keine Testergebnisse mit Teilnehmenden vor. Exportierte Protokolle gehören außerhalb des Repositories.
+- [NOTICE.txt](NOTICE.txt) enthält die Lizenzhinweise der verwendeten Laufzeitbibliotheken und Icons.
 
-[Third-party notices](NOTICE.txt) cover the bundled libraries and icons.
+Eigenständiger UX- und Softwareprototyp mit fiktiven Daten.

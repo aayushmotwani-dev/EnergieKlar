@@ -58,7 +58,13 @@ async function run(){
  if(failed)return
  window.addEventListener("message",e=>{
   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ek:state")return
-  const {id,angle}=e.data
+  const {id,angle,lang}=e.data
+  if(lang==="de"||lang==="en"){
+   document.documentElement.lang=lang
+   const label=lang==="en"?"Apartment":"Wohnung"
+   document.title="EnergieKlar · "+label
+   canvas.setAttribute("aria-label",label)
+  }
   if(allowed.includes(id))unity.SendMessage("EnergyRoom","SelectDevice",id)
   if(Number.isInteger(angle)&&angle>=3&&angle<=33)unity.SendMessage("EnergyRoom","SetAngle",String(angle))
  })

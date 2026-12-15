@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "./locale";
 import { appliances, isApplianceMessage, type ApplianceId } from "./energy";
 import geometry from "./room.json";
 import "./room.css";
@@ -77,6 +78,7 @@ export default function Room({
   id: ApplianceId;
   pick: (v: ApplianceId) => void;
 }) {
+  const { t, lang, device } = useLocale();
   const [angle, turn] = useState(19),
     [show, open] = useState(false),
     [canvasFailed, setCanvasFailed] = useState(false),
@@ -134,11 +136,11 @@ export default function Room({
   useEffect(() => {
     if (engine === "unity")
       frame.current?.contentWindow?.postMessage(
-        { type: "ek:state", id, angle },
+        { type: "ek:state", id, angle, lang },
         location.origin,
       );
-  }, [engine, id, angle]);
-  const label = appliances.find((a) => a.id === id)!.name;
+  }, [engine, id, angle, lang]);
+  const label = device(id);
   return (
     <div className="ekRoom">
       <button
@@ -151,7 +153,11 @@ export default function Room({
           open(!show);
         }}
       >
-        <span>{show ? "Wohnung ausblenden" : "Gerät in 3D auswählen"}</span>
+        <span>
+          {show
+            ? t("Wohnung ausblenden", "Hide apartment")
+            : t("Gerät in 3D auswählen", "Select an appliance in 3D")}
+        </span>
         <span aria-hidden="true">{show ? "−" : "+"}</span>
       </button>
       {show && (
@@ -162,9 +168,15 @@ export default function Room({
               width="1200"
               height="700"
               aria-label={
-                "3D-Wohnung. Ausgewählt: " +
+                t(
+                  "3D-Wohnung. Ausgewählt: ",
+                  "3D apartment. Selected appliance: ",
+                ) +
                 label +
-                ". Alternativ die Gerätetasten unter der Wohnung verwenden."
+                t(
+                  ". Alternativ die Gerätetasten unter der Wohnung verwenden.",
+                  ". You can also use the appliance buttons below the apartment.",
+                )
               }
               onClick={(e) => {
                 const target = lookup.current?.(e.clientX, e.clientY);
@@ -175,7 +187,7 @@ export default function Room({
             {canTry && engine !== "failed" && (
               <iframe
                 ref={frame}
-                title="Unity · Wohnung"
+                title={t("Unity · Wohnung", "Unity · Apartment")}
                 style={{
                   visibility: engine === "unity" ? "visible" : "hidden",
                 }}
@@ -187,9 +199,9 @@ export default function Room({
             <strong aria-live="polite">{label}</strong>
             {(!canvasFailed || engine === "unity") && (
               <label>
-                Blickwinkel{" "}
+                {t("Blickwinkel", "Viewing angle")}{" "}
                 <input
-                  aria-label="Blickwinkel"
+                  aria-label={t("Blickwinkel", "Viewing angle")}
                   type="range"
                   min="3"
                   max="33"
@@ -201,19 +213,27 @@ export default function Room({
           </div>
           {canvasFailed && engine !== "unity" ? (
             <small role="status">
-              Die 3D-Ansicht ist nicht verfügbar. Wählen Sie ein Gerät über die
-              Tasten unten.
+              {t(
+                "Die 3D-Ansicht ist nicht verfügbar. Wählen Sie ein Gerät über die Tasten unten.",
+                "3D view unavailable. Select an appliance using the buttons below.",
+              )}
             </small>
           ) : (
             <small role="status">
               {engine === "loading"
-                ? "Unity lädt …"
+                ? t("Unity lädt …", "Loading Unity…")
                 : engine === "failed"
-                  ? "Unity nicht verfügbar. Lokale 3D-Ansicht aktiv."
+                  ? t(
+                      "Unity nicht verfügbar. Lokale 3D-Ansicht aktiv.",
+                      "Unity unavailable. Using the local 3D view.",
+                    )
                   : engine === "unity"
                     ? "Unity WebGL"
-                    : "Lokale 3D-Ansicht"}{" "}
-              · Gerät im Raum oder unten wählen.
+                    : t("Lokale 3D-Ansicht", "Local 3D view")}{" "}
+              {t(
+                "· Gerät im Raum oder unten wählen.",
+                "· Select an appliance in the room or below.",
+              )}
             </small>
           )}
           {canTry && (engine === "loading" || engine === "unity") && (
@@ -225,7 +245,7 @@ export default function Room({
                 mode("local");
               }}
             >
-              Ohne Unity fortfahren
+              {t("Ohne Unity fortfahren", "Continue without Unity")}
             </button>
           )}
         </>
