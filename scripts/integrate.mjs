@@ -29,11 +29,33 @@ const host = `<!doctype html><html lang="de"><meta charset="utf-8"><title>Energi
 <script>
 const emit=data=>parent.postMessage(data,location.origin)
 const allowed=["dryer","washer","tv","light"]
+const canvas=document.getElementById("view")
+let failed=false
+function fallback(reason){
+ if(!failed){
+   failed=true
+   console.warn("Unity player unavailable",reason)
+   emit({type:"ek:error"})
+ }
+ return true
+}
+canvas.addEventListener("webglcontextlost",()=>fallback("Graphics context lost"))
+// This frame contains only the player. Preserve the parent app on engine failures.
+window.addEventListener("error",event=>{fallback(event.message)})
+window.addEventListener("unhandledrejection",event=>{
+ fallback(event.reason)
+ event.preventDefault()
+})
 window.addEventListener("energie:selection",event=>{
  if(allowed.includes(event.detail?.id))emit(event.detail)
 })
 async function run(){
- const unity=await createUnityInstance(document.getElementById("view"),${JSON.stringify(config)})
+ const unity=await createUnityInstance(canvas,{
+   ...${JSON.stringify(config)},
+   errorHandler:fallback,
+   showBanner:(message,type)=>type==="error"?fallback(message):console.warn(message)
+ })
+ if(failed)return
  window.addEventListener("message",e=>{
   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ek:state")return
   const {id,angle}=e.data
@@ -42,6 +64,6 @@ async function run(){
  })
  emit({type:"ek:ready"})
 }
-run().catch(()=>emit({type:"ek:error"}))
+run().catch(fallback)
 </script></html>`;
 writeFileSync("dist/Room/host.html", host);

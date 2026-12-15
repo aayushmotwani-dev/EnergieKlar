@@ -803,8 +803,16 @@ function App() {
     );
   }
   useEffect(() => {
-    if (modal) ref.current?.showModal();
-    else ref.current?.close();
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (
+      typeof dialog.showModal !== "function" ||
+      typeof dialog.close !== "function"
+    ) {
+      dialog.hidden = !modal;
+      dialog.toggleAttribute("open", Boolean(modal));
+    } else if (modal && !dialog.open) dialog.showModal();
+    else if (!modal && dialog.open) dialog.close();
   }, [modal]);
   const changed =
     reading !== demoReading ||

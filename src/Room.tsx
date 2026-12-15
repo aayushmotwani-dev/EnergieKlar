@@ -8,7 +8,8 @@ import "./room.css";
 function paint(canvas: HTMLCanvasElement, yaw: number, active: ApplianceId) {
   const W = canvas.width,
     H = canvas.height,
-    ctx = canvas.getContext("2d")!;
+    ctx = canvas.getContext("2d");
+  if (!ctx) return null;
   const pixels = ctx.createImageData(W, H),
     buffer = pixels.data;
   const depth = new Float32Array(W * H).fill(-Infinity),
@@ -78,6 +79,8 @@ export default function Room({
 }) {
   const [angle, turn] = useState(19),
     [show, open] = useState(false),
+    [canvasFailed, setCanvasFailed] = useState(false),
+    [portable, setPortable] = useState(false),
     [engine, mode] = useState<"local" | "loading" | "unity" | "failed">(
       "local",
     );
@@ -85,12 +88,19 @@ export default function Room({
     frame = useRef<HTMLIFrameElement>(null);
   const lookup = useRef<ReturnType<typeof paint> | null>(null);
   const canTry =
+    !portable &&
     location.protocol !== "file:" &&
     new URLSearchParams(location.search).get("unity") === "1";
   useEffect(() => {
-    if (show && canvas.current && engine !== "unity")
+    if (!show || !canvas.current || engine === "unity" || canvasFailed) return;
+    try {
       lookup.current = paint(canvas.current, angle, id);
-  }, [show, angle, id, engine]);
+    } catch {
+      // Some browsers refuse canvas allocation or pixel access under memory pressure.
+      lookup.current = null;
+    }
+    if (!lookup.current) setCanvasFailed(true);
+  }, [show, angle, id, engine, canvasFailed]);
   useEffect(() => {
     if (!show || !canTry) return;
     let valid = true;
@@ -137,6 +147,7 @@ export default function Room({
         aria-expanded={show}
         onClick={() => {
           mode("local");
+          setCanvasFailed(false);
           open(!show);
         }}
       >
@@ -145,7 +156,7 @@ export default function Room({
       </button>
       {show && (
         <>
-          <div className="roomView">
+          <div className="roomView" hidden={canvasFailed && engine !== "unity"}>
             <canvas
               ref={canvas}
               width="1200"
@@ -174,28 +185,49 @@ export default function Room({
           </div>
           <div className="roomControls">
             <strong aria-live="polite">{label}</strong>
-            <label>
-              Blickwinkel{" "}
-              <input
-                aria-label="Blickwinkel"
-                type="range"
-                min="3"
-                max="33"
-                value={angle}
-                onChange={(e) => turn(Number(e.target.value))}
-              />
-            </label>
+            {(!canvasFailed || engine === "unity") && (
+              <label>
+                Blickwinkel{" "}
+                <input
+                  aria-label="Blickwinkel"
+                  type="range"
+                  min="3"
+                  max="33"
+                  value={angle}
+                  onChange={(e) => turn(Number(e.target.value))}
+                />
+              </label>
+            )}
           </div>
-          <small>
-            {engine === "loading"
-              ? "Unity lädt …"
-              : engine === "failed"
-                ? "Unity nicht verfügbar. Lokale 3D-Ansicht aktiv."
-                : engine === "unity"
-                  ? "Unity WebGL"
-                  : "Lokale 3D-Ansicht"}{" "}
-            · Gerät im Raum oder unten wählen.
-          </small>
+          {canvasFailed && engine !== "unity" ? (
+            <small role="status">
+              Die 3D-Ansicht ist nicht verfügbar. Wählen Sie ein Gerät über die
+              Tasten unten.
+            </small>
+          ) : (
+            <small role="status">
+              {engine === "loading"
+                ? "Unity lädt …"
+                : engine === "failed"
+                  ? "Unity nicht verfügbar. Lokale 3D-Ansicht aktiv."
+                  : engine === "unity"
+                    ? "Unity WebGL"
+                    : "Lokale 3D-Ansicht"}{" "}
+              · Gerät im Raum oder unten wählen.
+            </small>
+          )}
+          {canTry && (engine === "loading" || engine === "unity") && (
+            <button
+              type="button"
+              className="roomToggle"
+              onClick={() => {
+                setPortable(true);
+                mode("local");
+              }}
+            >
+              Ohne Unity fortfahren
+            </button>
+          )}
         </>
       )}
     </div>

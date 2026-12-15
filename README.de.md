@@ -41,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-Der Produktionsbuild prüft die Typen, führt 25 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Die 20 Browsertests verwenden eine lokale Chrome-Installation.
+Der Produktionsbuild prüft die Typen, führt 25 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Die 24 Browsertests verwenden eine lokale Chrome-Installation.
 
 ```sh
 npm run build
@@ -65,7 +65,7 @@ node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 
-Die angezeigte lokale Adresse mit `/?unity=1` öffnen und das Energie-Labor aufrufen. Sobald der eingebettete Player bereit ist, erscheint „Unity WebGL“. Bei einem Ladefehler bleibt die lokale Ansicht nutzbar. Die Anwendung akzeptiert Auswahlmeldungen ausschließlich aus dem erwarteten Fenster derselben Herkunft mit passender Versionsnummer und gültiger Geräte-ID.
+Die angezeigte lokale Adresse mit `/?unity=1` öffnen und das Energie-Labor aufrufen. Sobald der eingebettete Player bereit ist, erscheint „Unity WebGL“. Bei einem Ladefehler oder Verlust des WebGL-Kontexts wechselt die Demo zur lokalen Ansicht. Über **Ohne Unity fortfahren** ist der Wechsel auch sofort möglich. Wenn der Browser die 3D-Ansicht blockiert, bleiben die Gerätetasten nutzbar. Ohne JavaScript zeigt die HTML-Datei eine kurze Zusammenfassung. Die Anwendung akzeptiert Auswahlmeldungen ausschließlich aus dem erwarteten Fenster derselben Herkunft mit passender Versionsnummer und gültiger Geräte-ID.
 
 **Prüfstand** · Der [WebGL-Test](scripts/test-webgl.mjs) lädt den exportierten Unity-Player in Chrome bei 320, 390 und 1.440 Pixeln Fensterbreite. Er prüft die vier Geräte, die Reaktion auf die Gerätetasten und den Blickwinkel sowie die Prognose von 92,44 €. Der Download enthält die funktionsfähige portable Ansicht und den Unity-Quellcode.
 

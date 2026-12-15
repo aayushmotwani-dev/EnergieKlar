@@ -10,7 +10,7 @@ EnergieKlar lets you try both choices on the same fictional account. The German-
 
 ## Try it offline
 
-[Download the standalone HTML file](https://raw.githubusercontent.com/aayushmotwani-dev/EnergieKlar/main/EnergieKlar.html) and open it in a browser. If the browser displays source text, save the file with the `.html` extension first. No installation, account or external data is required.
+[Download the standalone HTML file](https://raw.githubusercontent.com/aayushmotwani-dev/EnergieKlar/main/EnergieKlar.html) and open it in a browser. If the browser displays source text, save the file with the `.html` extension first. No installation, account or external data is required. For a live demo, open the downloaded file in a current desktop browser. If a viewer blocks JavaScript, the file includes a static summary. Some email clients block HTML attachments entirely.
 
 Start each experiment from **Demo → Ausgangswerte wiederherstellen** or reload the page.
 
@@ -56,7 +56,7 @@ npm run build
 npm run test:ui
 ```
 
-The build runs TypeScript checks and 25 Vitest tests, then creates `dist/EnergieKlar.html`. The 20 Playwright tests use Google Chrome. They cover the main screens at six viewport widths from 320 to 1,440 pixels, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
+The build runs TypeScript checks and 25 Vitest tests, then creates `dist/EnergieKlar.html`. The 24 Playwright tests use Google Chrome. They cover the main screens at six viewport widths from 320 to 1,440 pixels, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
 
 ## Architecture
 
@@ -84,7 +84,7 @@ node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 
-Append `/?unity=1` to the local preview origin and open the apartment. The label **Unity WebGL** indicates a ready player. If loading fails or times out, the local 3D view stays available.
+Append `/?unity=1` to the local preview origin and open the apartment. The label **Unity WebGL** indicates a ready player. If the player fails, loses its graphics context or times out, the local 3D view takes over. Choose **Ohne Unity fortfahren** to switch immediately. If the browser also blocks canvas rendering, use the device buttons below the room. These changes preserve your current selections.
 
 To edit the apartment, change [room.mjs](Unity/Tools/room.mjs), regenerate the mesh and synchronize the copy used by the browser.
 

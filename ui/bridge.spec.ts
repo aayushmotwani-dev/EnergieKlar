@@ -83,6 +83,10 @@ test("generated host relays selections and rejects unrelated messages", async ({
   );
   await page.getByLabel("Blickwinkel").press("End");
   await expect(room.locator("body")).toHaveAttribute("data-state", "washer-33");
+  await room.locator("canvas").dispatchEvent("webglcontextlost");
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(page.locator(".roomControls strong")).toHaveText("Waschmaschine");
+  await expect(page.getByLabel("Blickwinkel")).toHaveValue("33");
   await page.getByText("In Prognose übernehmen").click();
   await expect(page.locator(".heroSum")).toContainText("92,44");
 });
