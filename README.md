@@ -2,6 +2,8 @@
 
 **Deutsch** · [English](README.en.md)
 
+**[Live-Demo im Browser öffnen](https://aayushmotwani-dev.github.io/EnergieKlar/)** · Ohne Anmeldung oder Installation. Die Demo verwendet fiktive Daten und die portable 3D-Ansicht.
+
 **Was ändert sich an meiner Stromrechnung, wenn ich mehr vorauszahle oder weniger verbrauche?** EnergieKlar zeigt beides am selben fiktiven Haushalt. Der Prototyp verbindet eine Jahresprognose mit einem interaktiven 3D-Modell der Wohnung.
 
 ![Stromübersicht mit 104 Euro erwarteter Nachzahlung und monatlichen Verbrauchswerten](docs/uebersicht.png)

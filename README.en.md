@@ -2,6 +2,8 @@
 
 [Deutsch](README.md) · **English**
 
+**[Open the live demo](https://aayushmotwani-dev.github.io/EnergieKlar/)** · No sign-in or installation required. The demo uses fictional data and the portable 3D view.
+
 The app opens in German on first use. Select **English** (**EN** on smaller screens) at the top. Switching languages keeps your current screen, entries and forecast. Your browser remembers the language when local storage is available.
 
 A household expects to **owe €104 at year-end** after its monthly electricity payments. Would paying more each month save money? What would change if the household ran the dryer less often?
