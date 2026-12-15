@@ -1,2 +1,99 @@
 # EnergieKlar
-Interaktiver Stromkostenrechner mit Jahresprognose, Abschlagsvergleich und einer 3D-Wohnung für Verbrauchsszenarien. React, TypeScript und Unity.
+
+**English** · [Deutsch](README.de.md)
+
+A household expects a **€104 electricity bill at year-end** after its monthly payments. Would paying more each month save money? What would change if the household ran the dryer less often?
+
+EnergieKlar lets you try both choices on the same fictional account. The German-language interface shows annual cost, payments and the remaining balance side by side. The interactive apartment lets you choose appliances and see how weekly habits affect the forecast.
+
+![German dashboard showing the €104 balance, €944 annual cost and monthly consumption chart](docs/uebersicht.png)
+
+## Try it offline
+
+[Download the standalone HTML file](https://raw.githubusercontent.com/aayushmotwani-dev/EnergieKlar/main/EnergieKlar.html) and open it in a browser. If the browser displays source text, save the file with the `.html` extension first. No installation, account or external data is required.
+
+Start each experiment from **Demo → Ausgangswerte wiederherstellen** or reload the page.
+
+| Experiment | What to do in the app | Annual cost | Balance due |
+| --- | --- | ---: | ---: |
+| Baseline | Open **Übersicht** | €944.00 | €104.00 |
+| Increase monthly payments | Under **Abschlag**, accept €96 for each remaining month | €944.00 | €0.00 |
+| Reduce consumption | In **Energie-Labor**, lower **Wäschetrockner** from three cycles a week to two, then select **In Prognose übernehmen** | €932.44 | €92.44 |
+| Correct a meter reading | Under **Zählerstand**, enter `014100` for August and update the forecast | €970.86 | €130.86 |
+
+Increasing the payment spreads the same annual cost over the remaining months. Reducing dryer use cuts the cost by €11.56. The meter correction changes the measured consumption for August. All three experiments leave the sample 2025 invoice unchanged.
+
+## Explore the apartment
+
+Select **Energie-Labor → Gerät in 3D auswählen**. Click the dryer, washing machine, TV or lamp. Adjust the view with **Blickwinkel**. The four buttons below the room provide the same selection by keyboard. You can experiment with several devices before applying the changes.
+
+![Apartment with two laundry appliances, a TV, a floor lamp and a camera angle control](docs/wohnung.png)
+
+## How the forecast works
+
+The scenario starts on 31 August 2026. All figures are illustrative.
+
+- **Annual cost** comes to 2,400 kWh × €0.34/kWh + €128 fixed charge = **€944**.
+- **Payments** include €560 already paid and four planned payments of €70. That leaves €104 outstanding. Paying €96 for each of the four months covers the full amount.
+- **Appliance changes** affect 17 full weeks. One fewer 2 kWh dryer cycle a week saves 34 kWh. The separate 52-week comparison is for context.
+- **Meter validation** rejects readings below July’s 13,835 kWh. An increase above 5,000 kWh requires confirmation. This threshold is specific to the demo.
+
+The model assumes a single import meter and a fixed tariff. It excludes feed-in, time-of-use pricing and meter replacement. The app never changes a real energy contract.
+
+## Run locally
+
+Tested on Windows with Node.js 24 and Google Chrome.
+
+```sh
+npm ci
+npm run dev
+```
+
+For a production build and the browser suite, run the following from the repository root.
+
+```sh
+npm run build
+npm run test:ui
+```
+
+The build runs TypeScript checks and Vitest, then creates `dist/EnergieKlar.html`. The Playwright suite uses installed Chrome. It covers the main screens at six viewport widths from 320 to 1,440 pixels, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
+
+## Architecture
+
+| Area | Implementation |
+| --- | --- |
+| Forecast | [energy.ts](src/energy.ts) uses integer cents for money and watt-hours for appliance differences. |
+| Web interface | [main.tsx](src/main.tsx) handles the invoice, meter, payment planner and appliance experiments. |
+| Portable 3D view | [Room.tsx](src/Room.tsx) projects the mesh onto a canvas and uses a depth buffer for visibility and picking. |
+| Unity | [EnergyRoom.cs](Unity/Assets/EnergyRoom.cs) builds the same mesh at runtime and handles camera rotation and appliance selection. |
+| WebGL bridge | [integrate.mjs](scripts/integrate.mjs) generates a same-origin host. The app checks the sender window, origin, message version and device ID. All cost calculations stay in TypeScript. |
+
+### Optional Unity build
+
+The portable demo runs independently of Unity. The C# sources compiled against the Unity assemblies for the Editor and Web player configurations. A full Unity WebGL build and live player test remain unverified.
+
+1. Open `Unity/` in Unity **6000.5.3f1** with Web Build Support installed.
+2. Open [Wohnung.unity](Unity/Assets/Wohnung.unity) and press Play. The apartment appears at runtime.
+3. Switch the active Build Profile to Web and select **EnergieKlar → Build WebGL**. This creates an uncompressed player under `Unity/Build/Room`.
+4. Run these commands in order. Vite clears its output directory on each build.
+
+```sh
+npm run build
+node scripts/integrate.mjs
+npm run preview -- --host 127.0.0.1
+```
+
+Append `/?unity=1` to the local preview origin and open the apartment. The label **Unity WebGL** indicates a ready player. If loading fails or times out, the local 3D view stays available.
+
+To edit the apartment, change [room.mjs](Unity/Tools/room.mjs), regenerate the mesh and synchronize the copy used by the browser.
+
+```sh
+node Unity/Tools/room.mjs
+node -e "require('node:fs').copyFileSync('Unity/Assets/Resources/Room.json','src/room.json')"
+```
+
+## Research and credits
+
+The [German study guide](research/Studienleitfaden.html) is a blank template for moderated sessions. No participant results are included. Keep exported notes outside the repository.
+
+[Third-party notices](NOTICE.txt) cover the bundled libraries and icons.

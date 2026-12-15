@@ -1,0 +1,52 @@
+import { test, expect } from "@playwright/test";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+for (const width of [1440, 390, 320])
+  test("3D appliance selection " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.goto(pathToFileURL(resolve("dist/EnergieKlar.html")).href);
+    await page.getByRole("navigation").getByText("Energie-Labor").click();
+    await page.getByText("Gerät in 3D auswählen").click();
+    const canvas = page.locator(".roomView canvas");
+    await expect(canvas).toBeVisible();
+    await page.waitForFunction(
+      () =>
+        !!document
+          .querySelector("canvas")
+          ?.getContext("2d")
+          ?.getImageData(600, 350, 1, 1).data[3],
+    );
+    await page
+      .locator(".ekRoom")
+      .screenshot({ path: "test-results/room-" + width + ".png" });
+    if (width === 1440)
+      await page.screenshot({
+        path: "test-results/apartment.png",
+        fullPage: true,
+      });
+    const size = await canvas.boundingBox();
+    if (!size) throw Error("No 3D view");
+    for (const [name, x, y] of [
+      ["Waschmaschine", 0.37, 0.54],
+      ["Fernseher", 0.63, 0.43],
+      ["Beleuchtung", 0.824, 0.42],
+      ["Wäschetrockner", 0.25, 0.515],
+    ] as const) {
+      await canvas.click({
+        position: { x: size.width * x, y: size.height * y },
+      });
+      await expect(page.locator(".roomControls strong")).toHaveText(name, {
+        timeout: 1000,
+      });
+    }
+    await page.getByLabel("Blickwinkel").press("End");
+    await page.getByLabel("Trockengänge verringern").click();
+    await page.getByText("In Prognose übernehmen").click();
+    await expect(page.locator(".heroSum")).toContainText("92,44");
+    expect(errors).toEqual([]);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  });

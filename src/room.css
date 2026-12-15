@@ -1,0 +1,61 @@
+.ekRoom {
+  margin: 12px 0 16px;
+}
+.ekRoom .roomToggle {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  background: #e6f5ee;
+  color: #07503e;
+  border: 1px solid #c6e8d9;
+  border-radius: 12px;
+  font-weight: 650;
+  padding: 12px 16px;
+  min-height: 44px;
+}
+.roomToggle[aria-expanded="true"] {
+  border-radius: 12px 12px 0 0;
+}
+.roomView {
+  position: relative;
+  background: #e8f6ef;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+}
+.roomView canvas,
+.roomView iframe {
+  width: 100%;
+  display: block;
+  cursor: pointer;
+}
+.roomView iframe {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border: 0;
+}
+.roomControls,
+.roomControls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.roomControls {
+  justify-content: space-between;
+  margin: 12px 0 5px;
+}
+.ekRoom input[type="range"] {
+  width: 118px;
+  margin: 0;
+  accent-color: #08775b;
+}
+.ekRoom small {
+  color: #46615a;
+  line-height: 1.55;
+}
+.ekRoom input[type="range"] {
+  background: #badbd0;
+}

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EnergieKlar · Moderation</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f3f6f3;
+        color: #183a32;
+        font:
+          16px/1.48 "Segoe UI",
+          sans-serif;
+        max-width: 920px;
+        margin: 40px auto;
+        padding: 0 18px;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 41px);
+        letter-spacing: -1.6px;
+        line-height: 1.13;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 5px 0 14px;
+      }
+      p {
+        margin: 8px 0;
+      }
+      article,
+      section {
+        background: white;
+        border: 1px solid #d5e0d9;
+        border-radius: 20px;
+        margin-top: 18px;
+        padding: 24px;
+      }
+      strong,
+      summary {
+        color: #00634a;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 13px 0 4px;
+      }
+      textarea,
+      select,
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        padding: 10px;
+        border: 1px solid #aebfb7;
+        border-radius: 9px;
+        max-width: 100%;
+      }
+      textarea {
+        width: 100%;
+        height: 100px;
+      }
+      button {
+        background: #0b4d40;
+        color: white;
+        border: 0;
+        padding: 12px 19px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 13px;
+      }
+      small {
+        display: block;
+        color: #54685e;
+      }
+      details {
+        margin: 14px 0;
+      }
+      #stats {
+        background: #dff4e5;
+        padding: 16px;
+        border-radius: 12px;
+        margin: 12px 0;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      nav label {
+        margin: 0;
+      }
+      blockquote {
+        padding-left: 12px;
+        border-left: 3px solid #0a7656;
+        margin: 13px 0;
+      }
+      output {
+        color: #00634a;
+        font-weight: 650;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: left;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #aac9b5;
+        padding: 5px 3px;
+      }
+      input[type="checkbox"] {
+        accent-color: #087456;
+      }
+      @media print {
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        button,
+        nav,
+        input[type="file"] {
+          display: none;
+        }
+        article,
+        section {
+          break-inside: avoid;
+        }
+        textarea {
+          height: 115px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <strong>ENERGIEKLAR &nbsp; / &nbsp; MODERATION</strong>
+    <h1>Was ändert sich an der Stromrechnung?</h1>
+    <p>
+      Qualitativer Test für 4 bis 6 Personen, die eine Haushaltsrechnung
+      verwalten. Rund 20 Minuten pro Person. Fiktive Werte, keine echten
+      Rechnungen, keine Aufnahme. Bitte nur anonyme Stichpunkte eintragen.
+    </p>
+    <section>
+      <h2>Vor dem Start</h2>
+      <p>
+        Die Testperson sieht nur die Demo. Dieser Leitfaden bleibt bei der
+        Moderation. Öffnen Sie die Demo für jede Aufgabe neu oder setzen Sie sie
+        auf den Ausgangszustand zurück. Lesen Sie nur die Aufgabe vor und lassen
+        Sie die Person selbst navigieren.
+      </p>
+      <blockquote>
+        „Wir testen den Entwurf. Bitte sagen Sie laut, was Sie erwarten und was
+        Sie irritiert. Ich würde mir dazu anonyme Notizen machen. Sie können
+        jederzeit aufhören. Ist das für Sie in Ordnung?“
+      </blockquote>
+      <p>
+        Nur mit Zustimmung fortfahren. Bei einer Ablehnung keine Daten erfassen.
+        Zum Einstieg fragen Sie, wie die Person normalerweise erkennt, ob ihre
+        Vorauszahlungen ausreichen.
+      </p>
+      <details>
+        <summary>Auswertung und Grenzen</summary>
+        <p>
+          Erfolg bedeutet korrekte Handlung und Erklärung ohne Hilfe. Bei einem
+          Hinweis „mit Hilfe“ auswählen. Eine falsche Erklärung zählt auch bei
+          einem richtigen Klick als „nicht gelöst“. „Offen“ bleibt ungezählt.
+          Nach der Erklärung kann die Sicherheit von 1 (unsicher) bis 5 (sicher)
+          erfragt werden.
+        </p>
+        <p>
+          Bei geraden Nummern kommen die Geräte vor dem Abschlag. Die
+          Reihenfolge soll Lerneffekte reduzieren. Eine kleine Stichprobe
+          erlaubt keine allgemeine Aussage über die Häufigkeit eines Problems.
+        </p>
+      </details>
+    </section>
+    <section>
+      <h2>Protokoll</h2>
+      <nav>
+        <label for="pid">Person</label
+        ><select id="pid"></select
+        ><label for="screen">Gerät</label
+        ><select id="screen">
+          <option>Offen</option>
+          <option>Desktop</option>
+          <option>Smartphone</option>
+          <option>Tablet</option>
+        </select>
+      </nav>
+      <label
+        ><input type="checkbox" id="consent" /> Zustimmung für anonyme Notizen
+        liegt vor</label
+      >
+      <small
+        >Die Daten bleiben im Arbeitsspeicher. Vor dem Schließen als JSON
+        sichern. Mit „Datei auswählen“ können Sie ein eigenes Protokoll wieder
+        öffnen.</small
+      >
+      <div id="stats"></div>
+      <button id="save">Protokoll sichern</button>
+      <input
+        type="file"
+        id="load"
+        aria-label="JSON-Protokoll öffnen"
+        accept=".json"
+      />
+      <p role="status" id="status"></p>
+    </section>
+    <div id="tasks"></div>
+    <section>
+      <h2>Abschluss und nächste Iteration</h2>
+      <p>
+        „Was würden Sie in Ihrem Haushalt tatsächlich ändern? Welche Zahl war am
+        schwierigsten zu verstehen?“
+      </p>
+      <p>
+        Ordnen Sie jede Beobachtung einer Aufgabe zu. Dokumentieren Sie zuerst
+        mögliche finanzielle Missverständnisse, dann Bedienprobleme und zuletzt
+        persönliche Vorlieben. Halten Sie auch Gegenbeispiele fest.
+      </p>
+      <label for="findings"
+        >Beobachtung · Beleg (anonyme Person und Aufgabe) · Änderung ·
+        Nachtest</label
+      ><textarea id="findings"></textarea>
+      
+      <button id="backup">Alle Einträge sichern</button>
+    </section>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const prompts = [
+        [
+          "Orientierung",
+          "Sie öffnen die Übersicht. Was erwarten Sie am Jahresende? Wie erklären Sie sich die Zahl?",
+          "104 € Nachzahlung bei 944 € Kosten und 840 € geplanten und geleisteten Zahlungen. Die Prognose ist keine Rechnung.",
+        ],
+        [
+          "Abschlag",
+          "Sie möchten den offenen Betrag gleichmäßig auf die verbleibenden Zahlungen verteilen. Wie machen Sie das? Was ändert sich insgesamt?",
+          "Viermal 96 € ergeben zum Jahresende 0 € Differenz. Die Jahreskosten bleiben bei 944 €.",
+        ],
+        [
+          "Geräte",
+          "Sie trocknen Ihre Wäsche künftig zweimal statt dreimal pro Woche im Trockner. Was sparen Sie bis Jahresende? Wie wäre es über ein ganzes Jahr?",
+          "17 Durchgänge weniger ergeben 11,56 € bis Dezember. Über 52 Wochen sind es 35,36 €. Nach Übernahme bleiben 92,44 € offen.",
+        ],
+        [
+          "Ablesung",
+          "Am 31. August zeigt Ihr Zähler 014100 an. Korrigieren Sie den Wert. Welche Auswirkung hat das?",
+          "265 kWh im August, 970,86 € geschätzte Jahreskosten und 130,86 € Nachzahlung. Die führende Null ist zulässig.",
+        ],
+        [
+          "Vorjahr",
+          "Finden Sie heraus, warum für das letzte Jahr Geld nachgezahlt werden musste. Betrifft das die aktuelle Prognose?",
+          "2025 kostete der Strom 876 € bei 840 € Vorauszahlungen. Die 36 € gehören nur zu 2025.",
+        ],
+      ];
+      const blank = () => ({
+        consent: false,
+        device: 0,
+        tasks: prompts.map(() => ({ outcome: 0, confidence: 0, note: "" })),
+      });
+      let db = {
+          version: 1,
+          people: Array.from({ length: 6 }, blank),
+          findings: "",
+        },
+        current = 0;
+      for (let n = 1; n <= 6; n++)
+        $("pid").add(new Option("P0" + n, String(n - 1)));
+      const person = () => db.people[current];
+      function stats() {
+        const data = db.people.filter((p) => p.consent);
+        $("stats").innerHTML =
+          "<b>" +
+          data.length +
+          " von 6 Personen mit Zustimmung</b><table><tr><th>Aufgabe</th><th>Allein</th><th>Mit Hilfe</th><th>Nicht gelöst</th></tr>" +
+          prompts
+            .map(
+              ([s], i) =>
+                "<tr><td>" +
+                s +
+                "</td>" +
+                [1, 2, 3]
+                  .map(
+                    (n) =>
+                      "<td>" +
+                      data.filter((p) => p.tasks[i].outcome === n).length +
+                      "</td>",
+                  )
+                  .join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</table>";
+      }
+      function draw() {
+        const p = person();
+        $("screen").selectedIndex = p.device;
+        $("consent").checked = p.consent;
+        $("findings").value = db.findings;
+        $("screen").disabled = !p.consent;
+        $("tasks").replaceChildren();
+        stats();
+        if (!p.consent) return;
+        for (const i of current % 2 ? [0, 2, 1, 3, 4] : [0, 1, 2, 3, 4]) {
+          const a = document.createElement("article"),
+            q = prompts[i],
+            t = p.tasks[i];
+          a.innerHTML =
+            "<strong>AUFGABE " +
+            (i + 1) +
+            "</strong><h2>" +
+            q[0] +
+            "</h2><blockquote>„" +
+            q[1] +
+            "“</blockquote><details><summary>Prüfkriterien für die Moderation</summary><p>" +
+            q[2] +
+            "</p></details><label>Ergebnis <select><option>Offen</option><option>Allein gelöst</option><option>Mit Hilfe</option><option>Nicht gelöst</option></select></label><label>Sicherheit <select><option>Offen</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Erster Schritt, Fehlannahme und Beleg<textarea></textarea></label>";
+          const [o, c] = a.querySelectorAll("select"),
+            note = a.querySelector("textarea");
+          o.selectedIndex = t.outcome;
+          c.selectedIndex = t.confidence;
+          note.value = t.note;
+          o.onchange = () => {
+            t.outcome = o.selectedIndex;
+            stats();
+          };
+          c.onchange = () => (t.confidence = c.selectedIndex);
+          note.oninput = () => (t.note = note.value);
+          $("tasks").append(a);
+        }
+      }
+      $("pid").onchange = () => {
+        current = $("pid").selectedIndex;
+        draw();
+      };
+      $("screen").onchange = () =>
+        (person().device = $("screen").selectedIndex);
+      $("consent").onchange = () => {
+        if (!$("consent").checked) {
+          if (confirm("Anonyme Einträge für diese Person entfernen?"))
+            db.people[current] = blank();
+        } else person().consent = true;
+        draw();
+      };
+      $("findings").oninput = () => (db.findings = $("findings").value);
+      $("save").onclick = $("backup").onclick = () => {
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }),
+        );
+        a.download = "EnergieKlar-Protokoll.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      $("load").onchange = async (e) => {
+        try {
+          const file = e.target.files[0];
+          if (!file) return;
+          const d = JSON.parse(await file.text());
+          const valid = (n, m) => Number.isInteger(n) && n >= 0 && n <= m;
+          if (
+            d.version !== 1 ||
+            typeof d.findings !== "string" ||
+            !Array.isArray(d.people) ||
+            d.people.length !== 6 ||
+            !d.people.every(
+              (p) =>
+                typeof p.consent === "boolean" &&
+                valid(p.device, 3) &&
+                Array.isArray(p.tasks) &&
+                p.tasks.length === 5 &&
+                p.tasks.every(
+                  (t) =>
+                    valid(t.confidence, 5) &&
+                    valid(t.outcome, 3) &&
+                    typeof t.note === "string",
+                ),
+            )
+          )
+            throw Error();
+          if (
+            (db.people.some((p) => p.consent) || db.findings) &&
+            !confirm(
+              "Aktuelles Protokoll durch die ausgewählte Datei ersetzen?",
+            )
+          )
+            return;
+          db = d;
+          draw();
+          $("status").textContent = "Protokoll geladen.";
+        } catch {
+          $("status").textContent = "Keine gültige Protokolldatei.";
+        } finally {
+          e.target.value = "";
+        }
+      };
+      draw();
+    </script>
+  </body>
+</html>

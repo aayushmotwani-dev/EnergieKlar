@@ -1,0 +1,88 @@
+import { test, expect } from "@playwright/test";
+import { resolve, join } from "node:path";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+
+// Exercise the production host and .jslib. Only the Unity loader and WASM are simulated.
+test("generated host relays selections and rejects unrelated messages", async ({
+  page,
+}, info) => {
+  const tmp = info.outputPath("host");
+  const build = join(tmp, "Unity/Build/Room/Build");
+  mkdirSync(build, { recursive: true });
+  mkdirSync(join(tmp, "dist"), { recursive: true });
+  writeFileSync(join(tmp, "dist/index.html"), "");
+  for (const suffix of ["data", "framework.js", "wasm"])
+    writeFileSync(join(build, "Room." + suffix), "");
+  const plugin = readFileSync(
+    resolve("Unity/Assets/Plugins/WebGL/Energy.jslib"),
+    "utf8",
+  );
+  writeFileSync(
+    join(build, "Room.loader.js"),
+    `
+ const LibraryManager={library:{}},mergeInto=Object.assign,UTF8ToString=x=>x;
+ ${plugin}
+ async function createUnityInstance(canvas,config){
+   if(config.codeUrl!=="./Build/Room.wasm")throw Error("Wrong WASM file")
+   canvas.addEventListener("click",()=>LibraryManager.library.EKChoose("washer"))
+   let device=""
+   return {SendMessage(name,method,value){
+     if(name!=="EnergyRoom")throw Error("Wrong scene object")
+     if(method==="SelectDevice")device=value
+     else if(method==="SetAngle")document.body.dataset.state=device+"-"+value
+     else throw Error("Unexpected message")
+   }}
+ }`,
+  );
+  execFileSync(process.execPath, [resolve("scripts/integrate.mjs")], {
+    cwd: tmp,
+  });
+  await page.route("http://localhost:43991/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/")
+      return route.fulfill({
+        path: resolve("dist/EnergieKlar.html"),
+        contentType: "text/html",
+      });
+    if (!["/Room/host.html", "/Room/Build/Room.loader.js"].includes(path))
+      return route.abort();
+    return route.fulfill({
+      path: join(tmp, "dist", path),
+      contentType: path.endsWith(".js")
+        ? "application/javascript"
+        : "text/html",
+    });
+  });
+  await page.goto("http://localhost:43991/?unity=1");
+  await page.getByRole("navigation").getByText("Energie-Labor").click();
+  await page.getByText("Gerät in 3D auswählen").click();
+  await expect(page.locator("iframe")).toBeVisible();
+  const room = page.frameLocator("iframe");
+  await expect(room.locator("body")).toHaveAttribute("data-state", "dryer-19");
+  await page.getByLabel("Trockengänge verringern").click();
+  await page.evaluate(() =>
+    window.postMessage(
+      { version: 1, type: "appliance:selected", id: "light" },
+      location.origin,
+    ),
+  );
+  await room
+    .locator("body")
+    .evaluate(() =>
+      parent.postMessage(
+        { version: 2, type: "appliance:selected", id: "tv" },
+        location.origin,
+      ),
+    );
+  await page.getByLabel("Blickwinkel").press("Home");
+  await expect(room.locator("body")).toHaveAttribute("data-state", "dryer-3");
+  await room.locator("canvas").click();
+  await expect(page.locator(".roomControls strong")).toHaveText(
+    "Waschmaschine",
+  );
+  await page.getByLabel("Blickwinkel").press("End");
+  await expect(room.locator("body")).toHaveAttribute("data-state", "washer-33");
+  await page.getByText("In Prognose übernehmen").click();
+  await expect(page.locator(".heroSum")).toContainText("92,44");
+});
