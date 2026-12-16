@@ -1,7 +1,13 @@
 import { ThemeSwitch } from "./ThemeSwitch";
 import { LanguageProvider, LanguageSwitch, useLocale } from "./locale";
 import Room from "./Room";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
@@ -965,7 +971,8 @@ function Lab({
   );
 }
 function App() {
-  const { t, money, decimal, amount } = useLocale();
+  const { t, money, decimal, amount, lang } = useLocale();
+  const bar = useRef<HTMLDivElement>(null);
   const pages = [
     [t("Übersicht", "Overview"), LayoutGrid],
     [t("Rechnung", "Bill"), ReceiptText],
@@ -985,6 +992,37 @@ function App() {
     [reading, setReading] = useState(demoReading),
     [monthly, setMonthly] = useState(7000),
     [uses, setUses] = useState<Uses>({ ...defaults });
+  useLayoutEffect(() => {
+    const header = bar.current!;
+    const nav = header.querySelector("nav")!;
+    const utilities = header.querySelector<HTMLElement>(".utilities")!;
+    // Measure the real labels after language, font and available space changes.
+    const fit = () => {
+      header.removeAttribute("data-symbol");
+      nav.removeAttribute("data-fit");
+      if (
+        header.querySelector(".logo")!.getBoundingClientRect().right >
+          utilities.getBoundingClientRect().left ||
+        (header.scrollWidth > header.clientWidth && nav.clientWidth === 0)
+      )
+        header.setAttribute("data-symbol", "");
+      if (nav.scrollWidth > nav.clientWidth + 1) nav.dataset.fit = "text";
+      if (nav.scrollWidth > nav.clientWidth + 1) nav.dataset.fit = "icons";
+      if (header.scrollWidth > header.clientWidth + 1)
+        header.setAttribute("data-symbol", "");
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(header);
+    observer.observe(utilities);
+    window.addEventListener("resize", fit);
+    document.fonts.addEventListener("loadingdone", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+      document.fonts.removeEventListener("loadingdone", fit);
+    };
+  }, [lang, page]);
   const [modal, open] = useState(""),
     ref = useRef<HTMLDialogElement>(null),
     heading = useRef<HTMLHeadingElement>(null);
@@ -1022,7 +1060,7 @@ function App() {
         {t("Zum Inhalt", "Skip to content")}
       </a>
       <header>
-        <div className="shell top">
+        <div ref={bar} className="shell top">
           <button
             className="logo"
             onClick={() => go(0)}
@@ -1038,6 +1076,7 @@ function App() {
               <button
                 key={i}
                 onClick={() => go(i)}
+                title={name}
                 aria-current={page === i ? "page" : undefined}
               >
                 <Icon />
@@ -1089,15 +1128,7 @@ function App() {
                   <span />
                   {t("Prognose 2026", "2026 forecast")}
                 </span>
-                <div
-                  className={
-                    Math.abs(f.balanceCents) > 999999
-                      ? "heroSum large"
-                      : "heroSum"
-                  }
-                >
-                  {amount(f.balanceCents)}
-                </div>
+                <div className="heroSum">{amount(f.balanceCents)}</div>
                 <h2>
                   {f.balanceCents === 0
                     ? t("Voraussichtlich ausgeglichen", "No balance expected")

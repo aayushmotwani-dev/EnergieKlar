@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./offline";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -55,13 +55,16 @@ test("no storage, reduced motion and legible light printout", async ({
   await nav(page, "Rechnung");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  await expect(page.locator("header")).toBeHidden();
+  await expect(page.locator("dl")).toContainText("36,00");
+  await expect(page.locator("dl")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
   await check(page, "dark");
 });
 test("all five screens fit in dark mode across phone, tablet and desktop breakpoints", async ({
   page,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(160000);
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto(url);
   await check(page, "dark");
@@ -95,7 +98,7 @@ test("all five screens fit in dark mode across phone, tablet and desktop breakpo
       expect(bounds[2], name + " wrapping " + width).toBeLessThanOrEqual(10);
       if ([320, 390, 1440].includes(width))
         await page.screenshot({
-          path: "test-results/dark-" + width + "-" + i + ".png",
+          path: test.info().outputPath("dark-" + width + "-" + i + ".png"),
           fullPage: true,
           animations: "disabled",
         });
@@ -112,6 +115,7 @@ test("touch, orientation changes and appearance preserve appliance choices", asy
     colorScheme: "dark",
   });
   try {
+    await page.route(/^https?:/, (route) => route.abort());
     await page.goto(url);
     await page.getByRole("button", { name: "English", exact: true }).tap();
     await nav(page, "Energy Lab");

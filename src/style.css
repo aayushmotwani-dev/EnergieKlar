@@ -2,7 +2,13 @@
   box-sizing: border-box;
 }
 :root {
-  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Arial,
+    sans-serif;
   color: var(--ink);
   color-scheme: light;
   background: #f3f7f5;
@@ -118,6 +124,10 @@ footer {
   height: 78px;
   gap: 14px;
 }
+.logo,
+.utilities {
+  flex: none;
+}
 .logo {
   font-size: 23px;
   font-weight: 750;
@@ -136,7 +146,10 @@ footer {
   transform: skew(-5deg);
 }
 nav {
-  gap: clamp(12px, 2.1vw, 36px);
+  min-width: 0;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  gap: 8px;
   height: 100%;
 }
 nav button {
@@ -798,6 +811,7 @@ details p {
 }
 dialog {
   max-width: min(475px, 93%);
+  max-height: 88vh;
   max-height: 88dvh;
   color: inherit;
   box-shadow: 0 24px 100px #002c2230;
@@ -917,6 +931,7 @@ td:first-child {
   }
   nav {
     order: 3;
+    flex-basis: 100%;
     width: 100%;
     height: 52px;
     justify-content: space-between;
@@ -1163,7 +1178,7 @@ td:first-child {
   .heroSum {
     overflow-wrap: anywhere;
   }
-  .heroCopy:has(.large) {
+  .extreme .heroCopy {
     background: #e2f6ebe8;
     padding: 8px;
     border-radius: 10px;
@@ -1337,11 +1352,6 @@ dd {
 @media (max-width: 370px) {
   .plot {
     margin-right: 4px;
-  }
-}
-@media (min-width: 971px) {
-  .heroCopy:has(.large) {
-    max-width: 100%;
   }
 }
 
@@ -1682,7 +1692,7 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media screen and (max-width: 620px) {
-  [data-theme="dark"] .heroCopy:has(.large) {
+  [data-theme="dark"] .extreme .heroCopy {
     background: #11383df0;
   }
 }
@@ -1701,4 +1711,23 @@ input[type="range"]::-moz-range-thumb {
   .bar.pred i {
     border-style: dashed;
   }
+}
+
+.top[data-symbol] .logo {
+  font-size: 0;
+  gap: 0;
+}
+nav[data-fit="text"] svg {
+  display: none;
+}
+nav[data-fit="icons"] button {
+  font-size: 0;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+}
+nav[data-fit="icons"] svg {
+  display: block;
+  width: 18px;
+  height: 18px;
 }

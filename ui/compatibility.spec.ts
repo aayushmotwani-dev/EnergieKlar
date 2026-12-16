@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./offline";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -9,6 +9,7 @@ test("the saved file explains how to open a blocked preview", async ({
 }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   try {
+    await page.route(/^https?:/, (route) => route.abort());
     await page.goto(file);
     await expect(page.getByText("104,00 €")).toBeVisible();
     await expect(page.getByText(/mit JavaScript/)).toBeVisible();

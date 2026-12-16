@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./offline";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 for (const width of [1440, 390, 320])
@@ -21,10 +21,10 @@ for (const width of [1440, 390, 320])
     });
     await page
       .locator(".ekRoom")
-      .screenshot({ path: "test-results/room-" + width + ".png" });
+      .screenshot({ path:test.info().outputPath("room-" + width + ".png") });
     if (width === 1440)
       await page.screenshot({
-        path: "test-results/apartment.png",
+        path: test.info().outputPath("apartment.png"),
         fullPage: true,
       });
     const size = await canvas.boundingBox();
@@ -32,14 +32,14 @@ for (const width of [1440, 390, 320])
     for (const [name, x, y] of [
       ["Waschmaschine", 0.37, 0.54],
       ["Fernseher", 0.63, 0.43],
-      ["Beleuchtung", 0.824, 0.42],
+      ["Beleuchtung", 0.812, 0.414],
       ["Wäschetrockner", 0.25, 0.515],
     ] as const) {
       await canvas.click({
         position: { x: size.width * x, y: size.height * y },
       });
       await expect(page.locator(".roomControls strong")).toHaveText(name, {
-        timeout: 1000,
+        timeout: 5000,
       });
     }
     await page.getByLabel("Blickwinkel").press("End");

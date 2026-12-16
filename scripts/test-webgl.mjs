@@ -1,31 +1,59 @@
 // Run from the repository root after building and integrating Unity WebGL.
-import { chromium, expect } from "@playwright/test";
+import { chromium, firefox, webkit, devices, expect } from "@playwright/test";
 import { preview } from "vite";
 import { existsSync } from "node:fs";
 
 if (!existsSync("dist/Room/host.html"))
   throw new Error("Run node scripts/integrate.mjs first.");
+const engine = process.env.EK_ENGINE || "chromium";
+if (!["chromium", "firefox", "webkit"].includes(engine))
+  throw Error("Unknown EK_ENGINE");
+const profile = process.env.EK_DEVICE;
+if (profile && !["Pixel 5", "iPhone 13"].includes(profile))
+  throw Error("Unknown EK_DEVICE");
+if (profile && devices[profile].defaultBrowserType !== engine)
+  throw Error("Device and browser do not match");
 const host = await preview({ preview: { host: "127.0.0.1", port: 0 } });
 let browser;
 try {
-  browser = await chromium.launch({
-    channel: process.env.EK_BROWSER || "chrome",
-    args: ["--disable-background-networking", "--disable-sync", "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"],
-  });
-  for (const width of [1440, 390, 320]) {
-    const page = await browser.newPage({ viewport: { width, height: 1000 }, locale: "de-DE" });
-    await page.route("**/*", route => route.request().url().startsWith(host.resolvedUrls.local[0])
-      ? route.continue() : route.abort());
+  browser = await { chromium, firefox, webkit }[engine].launch(
+    engine === "chromium"
+      ? {
+          channel: process.env.EK_BROWSER || "chrome",
+          args: [
+            "--disable-background-networking",
+            "--disable-sync",
+            "--disable-component-update",
+            "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+          ],
+        }
+      : {},
+  );
+  for (const width of profile
+    ? [devices[profile].viewport.width]
+    : [1440, 390, 320]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 1000 },
+      ...(profile ? devices[profile] : {}),
+      locale: "de-DE",
+    });
+    await page.route("**/*", (route) =>
+      route.request().url().startsWith(host.resolvedUrls.local[0])
+        ? route.continue()
+        : route.abort(),
+    );
     const errors = [];
-    page.on("pageerror", e => errors.push(e.message));
-    page.on("console", m => {
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
       if (m.type() === "error" || /Exception|shader error/i.test(m.text()))
         errors.push(m.text().slice(0, 400));
     });
     try {
       await page.goto(host.resolvedUrls.local[0] + "?unity=1");
       await page.getByRole("navigation").getByText("Energie-Labor").click();
-      await expect(page.locator(".ekRoom small")).toContainText("Unity WebGL", { timeout: 50000 });
+      await expect(page.locator(".ekRoom small")).toContainText("Unity WebGL", {
+        timeout: 50000,
+      });
       const room = page.frameLocator(".roomView iframe").locator("canvas");
       await room.scrollIntoViewIfNeeded();
       const bounds = await room.boundingBox();
@@ -37,16 +65,31 @@ try {
         ["Beleuchtung", 0.824, 0.42],
         ["Wäschetrockner", 0.25, 0.515],
       ]) {
-        await room.click({ position: { x: bounds.width * x, y: bounds.height * y }, delay: 120 });
+        const position = { x: bounds.width * x, y: bounds.height * y };
+        if (profile) await room.tap({ position });
+        else await room.click({ position, delay: 120 });
         await expect(label).toHaveText(name);
       }
       // Verify that the player renders changes while keyboard focus stays outside its iframe.
-      const before = await room.screenshot();
-      const isOriginal = async () => (await room.screenshot()).equals(before);
+      await page.mouse.move(0, 0);
+      await page.locator(".roomControls input").focus();
+      await expect(page.getByRole("tooltip")).toBeHidden();
+      const capture = async () => {
+        await page
+          .locator(".roomView")
+          .evaluate((el) =>
+            el.scrollIntoView({ block: "center", behavior: "instant" }),
+          );
+        return room.screenshot({ scale: "css" });
+      };
+      const before = await capture();
+      const isOriginal = async () => (await capture()).equals(before);
       const buttons = page.locator(".devices");
       await buttons.getByText("Fernseher").click();
       await expect.poll(isOriginal).toBe(false);
       await buttons.getByText("Wäschetrockner").click();
+      await page.mouse.move(0, 0);
+      await page.locator(".roomControls input").focus();
       await expect.poll(isOriginal).toBe(true);
       const slider = page.getByLabel("Blickwinkel");
       await slider.press("End");
@@ -61,7 +104,7 @@ try {
       await page.locator(".themeSwitch").click();
       await expect(label).toHaveText("Dryer");
       await expect(page.getByLabel("Viewing angle")).toHaveValue("33");
-      expect(await player.evaluate(canvas => canvas.isConnected)).toBe(true);
+      expect(await player.evaluate((canvas) => canvas.isConnected)).toBe(true);
       await page.locator(".themeSwitch").click();
       await page.getByRole("button", { name: "Deutsch", exact: true }).click();
       await expect(room).toHaveAttribute("aria-label", "Wohnung");
@@ -69,11 +112,25 @@ try {
       await page.getByText("In Prognose übernehmen").click();
       await expect(page.locator(".heroSum")).toContainText("92,44");
       expect(errors).toEqual([]);
-      console.log("PASS", width, "Unity WebGL, German/English, both themes, four selections, camera and dryer forecast");
+      console.log(
+        "PASS",
+        engine,
+        profile || "desktop",
+        width,
+        "Unity WebGL, German/English, both themes, four selections, camera and dryer forecast",
+      );
     } catch (e) {
-      await page.locator(".ekRoom").screenshot({ path: "test-results/unity-" + width + ".png", timeout: 3000 }).catch(() => {});
+      await page
+        .locator(".ekRoom")
+        .screenshot({
+          path: "test-results/unity-" + width + ".png",
+          timeout: 3000,
+        })
+        .catch(() => {});
       throw e;
-    } finally { await page.close(); }
+    } finally {
+      await page.close();
+    }
   }
 } finally {
   await browser?.close();

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./offline";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -145,7 +145,7 @@ for (const width of [1440, 1120, 1024, 971, 840, 768, 390, 320])
       expect(sizes.top).toBeLessThanOrEqual(sizes.available + 1);
       if (width === 1440 || width === 390 || width === 320)
         await page.screenshot({
-          path: "test-results/en-" + width + "-" + index + ".png",
+          path: test.info().outputPath("en-" + width + "-" + index + ".png"),
           fullPage: true,
           animations: "disabled",
         });

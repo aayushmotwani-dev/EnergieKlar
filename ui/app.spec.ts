@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./offline";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 const url = pathToFileURL(resolve("dist/EnergieKlar.html")).href;
@@ -28,7 +28,7 @@ for (const width of [1440, 1024, 840, 768, 390, 320]) {
         .toBeLessThanOrEqual(width);
       if (width === 1440 || width === 390 || i === 0)
         await page.screenshot({
-          path: "test-results/view-" + width + "-" + i + ".png",
+          path: test.info().outputPath("view-" + width + "-" + i + ".png"),
           fullPage: true,
         });
     }
@@ -130,7 +130,10 @@ test("invoice, keyboard glossary and network isolation", async ({ page }) => {
   await page.reload();
   await page.getByText("Rechnung verstehen").click();
   await expect(page.locator("dl")).toContainText("36,00");
-  await page.locator("summary").first().press("Enter");
+  const summary = page.locator("summary").first();
+  await summary.focus();
+  await expect(summary).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.getByText(/Jede verbrauchte/)).toBeVisible();
   expect(requests).toEqual([]);
 });

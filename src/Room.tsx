@@ -262,9 +262,24 @@ export default function Room({
   }, [visible]);
   const over = hover ?? keyboard;
   const local = engine !== "unity";
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
+  useEffect(() => {
+    if (engine !== "unity") return;
+    const sync = () => setTheme(document.documentElement.dataset.theme);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    sync();
+    return () => observer.disconnect();
+  }, [engine]);
+  const memory = (navigator as Navigator & { deviceMemory?: number })
+    .deviceMemory;
   const canTry =
     !compact &&
     !portable &&
+    (memory === undefined || memory > 2) &&
     location.protocol !== "file:" &&
     new URLSearchParams(location.search).get("unity") === "1";
   useEffect(() => {
@@ -345,29 +360,19 @@ export default function Room({
   }, [canTry, pick]);
   useEffect(() => {
     if (engine !== "unity") return;
-    const send = () =>
-      frame.current?.contentWindow?.postMessage(
-        {
-          type: "ek:state",
-          version: 1,
-          id,
-          angle,
-          lang,
-          keyboard,
-          theme:
-            document.documentElement.dataset.theme === "dark"
-              ? "dark"
-              : "light",
-        },
-        location.origin,
-      );
+    frame.current?.contentWindow?.postMessage(
+      {
+        type: "ek:state",
+        version: 1,
+        id,
+        angle,
+        lang,
+        keyboard,
+        theme: theme === "dark" ? "dark" : "light",
+      },
+      location.origin,
+    );
 
-    send();
-    const observer = new MutationObserver(send);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
     const child = frame.current?.contentDocument?.defaultView;
     const track = (e: PointerEvent) => {
       if (!frame.current) return;
@@ -376,10 +381,9 @@ export default function Room({
     };
     child?.addEventListener("pointermove", track);
     return () => {
-      observer.disconnect();
       child?.removeEventListener("pointermove", track);
     };
-  }, [engine, id, angle, lang, keyboard]);
+  }, [engine, id, angle, lang, keyboard, theme]);
   const item = appliances.find((a) => a.id === hover);
 
   const label = id ? device(id) : t("Ihre Wohnung", "Your apartment");

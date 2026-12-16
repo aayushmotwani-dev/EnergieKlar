@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./offline";
 for (const failure of ["error", "timeout"])
   test("local controls survive WebGL " + failure, async ({ page }) => {
     await page.clock.install();
@@ -29,3 +29,28 @@ for (const failure of ["error", "timeout"])
     await page.getByText("In Prognose übernehmen").click();
     await expect(page.locator(".heroSum")).toContainText("92,44");
   });
+
+test("low memory devices keep the portable apartment without loading Unity", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "deviceMemory", { value: 2 }),
+  );
+  const requests: string[] = [];
+  await page.route("http://localhost:43994/**", (route) => {
+    requests.push(new URL(route.request().url()).pathname);
+    if (requests.at(-1) !== "/") return route.abort();
+    return route.fulfill({
+      path: "dist/EnergieKlar.html",
+      contentType: "text/html",
+    });
+  });
+  await page.goto("http://localhost:43994/?unity=1");
+  await page.locator("nav button").nth(4).click();
+  await expect(page.locator(".roomView canvas")).toBeVisible();
+  await expect(page.locator(".ekRoom small")).toContainText(
+    "Lokale 3D-Ansicht",
+  );
+  await expect(page.locator("iframe")).toHaveCount(0);
+  expect(requests.some((p) => p.startsWith("/Room/"))).toBe(false);
+});

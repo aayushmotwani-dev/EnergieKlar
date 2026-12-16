@@ -49,10 +49,11 @@ npm ci
 npm run dev
 ```
 
-Der Produktionsbuild prüft die Typen, führt 25 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Die 40 Browsertests verwenden eine lokale Chrome-Installation.
+Der Produktionsbuild prüft die Typen, führt 27 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Playwright prüft Chromium, Firefox, WebKit und zwei Geräteprofile (iPhone 13 und Pixel 5). Mit `EK_BROWSER=chrome` verwendet das Chromium-Projekt das installierte Chrome. Für die Schriftprüfung lässt sich mit `EK_INTER_FILE` eine lokale Inter-TTF angeben.
 
 ```sh
 npm run build
+npx playwright install chromium firefox webkit
 npm run test:ui
 ```
 
@@ -60,7 +61,7 @@ Die aktuelle portable Fassung liegt nach dem Build in `dist/EnergieKlar.html`. D
 
 ## Unity und WebGL
 
-Die portable Ansicht zeichnet das Dreiecksmodell lokal in einem Canvas mit Tiefenpuffer. Unity verwendet dieselben 3.026 Dreiecke, eine orthografische Kamera und vier auswählbare Objekte. [EnergyRoom.cs](Unity/Assets/EnergyRoom.cs) verwaltet die Auswahl. Alle Kosten berechnet [energy.ts](src/energy.ts). So bleiben Tarif und Rundungsregeln an einer Stelle. Der Test im Play-Modus mit Unity 6000.5.3f1 bestätigte das Modell, den Shader und die Auswahl aller vier Geräte aus jeweils drei Blickwinkeln.
+Die portable Ansicht zeichnet das Dreiecksmodell lokal in einem Canvas mit Tiefenpuffer. Unity verwendet dieselben 3.026 Dreiecke, eine orthografische Kamera und vier auswählbare Objekte. [EnergyRoom.cs](Unity/Assets/EnergyRoom.cs) verwaltet die Auswahl. Alle Kosten berechnet [energy.ts](src/energy.ts). So bleiben Tarif und Rundungsregeln an einer Stelle. Der Test im Play-Modus prüft Modell, Shader, Auswahl und Hervorhebung aller vier Geräte aus drei Blickwinkeln.
 
 1. In Unity Hub über **Add → Add project from disk** den Ordner `Unity/` auswählen. Das Projekt mit Unity **6000.5.3f1** und installiertem Web-Build-Modul öffnen. Die Szene [Wohnung.unity](Unity/Assets/Wohnung.unity) laden und Play starten. Die Geometrie entsteht beim Start. Für den [Szenentest](Unity/Assets/Editor/EnergyRoomCheck.cs) den Play-Modus beenden und **EnergieKlar → Test apartment in Play Mode** wählen. Das Ergebnis steht in `Unity/Logs/RoomCheck.txt`. Bei Erfolg speichert Unity die Kameraansicht in `Unity/Logs/Apartment.png`.
 2. Unter Build Profiles die Plattform Web wählen. Über **EnergieKlar → Build WebGL** einen unkomprimierten Build in `Unity/Build/Room` erstellen.
@@ -93,3 +94,5 @@ node -e "require('node:fs').copyFileSync('Unity/Assets/Resources/Room.json','src
 - [NOTICE.txt](NOTICE.txt) enthält die Lizenzhinweise der verwendeten Laufzeitbibliotheken und Icons.
 
 Eigenständiger UX- und Softwareprototyp mit fiktiven Daten.
+
+**Browser und Speicher** · Der Build zielt auf Chrome und Edge ab 107, Firefox ab 104 und Safari ab 16. Bei höchstens 2 GB gemeldetem Gerätespeicher bleibt die lokale Ansicht aktiv. Für den WebGL-Test kann man `EK_ENGINE` auf `webkit`, `firefox` oder `chromium` setzen. `EK_DEVICE` wählt bei Bedarf `iPhone 13` mit WebKit oder `Pixel 5` mit Chromium. Geräteprofile sind Simulationen.

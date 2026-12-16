@@ -61,10 +61,11 @@ For a production build and the browser suite, run the following from the reposit
 
 ```sh
 npm run build
+npx playwright install chromium firefox webkit
 npm run test:ui
 ```
 
-The build runs TypeScript checks and 25 Vitest tests, then creates `dist/EnergieKlar.html`. The 40 Playwright tests use Google Chrome. They cover the main screens at viewport widths from 320 to 1,440 pixels, both themes, language switching, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
+The build runs TypeScript checks and 27 Vitest tests, then creates `dist/EnergieKlar.html`. Playwright runs Chromium, Firefox, WebKit and the iPhone 13 and Pixel 5 profiles. Set `EK_BROWSER=chrome` for installed Chrome. Set `EK_INTER_FILE` to a local Inter TTF to test that face when it is unavailable on the system. They cover the main screens at viewport widths from 320 to 1,440 pixels, both themes, language switching, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
 
 ## Architecture
 
@@ -79,7 +80,7 @@ The build runs TypeScript checks and 25 Vitest tests, then creates `dist/Energie
 
 ### Optional Unity build
 
-The portable demo runs independently of Unity. The Play Mode check passed in Unity 6000.5.3f1. It verified the 3,026-triangle mesh, shader, camera and all 12 combinations of appliance and viewing angle. The separate [WebGL test](scripts/test-webgl.mjs) loads the exported player in Chrome at widths of 320, 390 and 1,440 pixels. It switches languages, selects each appliance in the scene, checks that the buttons and angle slider change the rendered image while the page has focus, and verifies the €92.44 forecast.
+The portable demo runs independently of Unity. The Unity 6000.5.3f1 Play Mode check verifies the 3,026-triangle mesh, shader, camera and all 12 combinations of appliance and viewing angle. The separate [WebGL test](scripts/test-webgl.mjs) loads the exported player in Chrome at widths of 320, 390 and 1,440 pixels. It switches languages, selects each appliance in the scene, checks that the buttons and angle slider change the rendered image while the page has focus, and verifies the €92.44 forecast.
 
 1. In Unity Hub, choose **Add → Add project from disk** and select the `Unity/` folder inside this repository. Open it with Unity **6000.5.3f1** and Web Build Support installed.
 2. Open [Wohnung.unity](Unity/Assets/Wohnung.unity) and press Play. The apartment appears at runtime. To run the [scene check](Unity/Assets/Editor/EnergyRoomCheck.cs), exit Play Mode and choose **EnergieKlar → Test apartment in Play Mode**. It checks all four appliance targets at three camera angles, verifies the shader and mesh, and writes the result to `Unity/Logs/RoomCheck.txt`. A successful run saves the camera view to `Unity/Logs/Apartment.png`.
@@ -107,3 +108,5 @@ node -e "require('node:fs').copyFileSync('Unity/Assets/Resources/Room.json','src
 The [German study guide](research/Studienleitfaden.html) is a blank template for moderated sessions. No participant results are included. Keep exported notes outside the repository.
 
 [Third-party notices](NOTICE.txt) cover the bundled libraries and icons.
+
+**Browser and memory support** · The build targets Chrome and Edge 107+, Firefox 104+ and Safari 16+. Devices reporting 2 GB of memory or less stay on the portable renderer. For the WebGL test set `EK_ENGINE` to `webkit`, `firefox` or `chromium`. Optionally use `EK_DEVICE` with `iPhone 13` for WebKit or `Pixel 5` for Chromium. Device profiles are simulations.

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./offline";
 import { resolve, join } from "node:path";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -82,6 +82,7 @@ test("generated host relays selections and rejects unrelated messages", async ({
       ),
     );
   await page.locator(".themeSwitch").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(room.locator("body")).toHaveAttribute("data-settheme", "dark");
   await expect(page.getByRole("tooltip")).toBeHidden();
   await page.locator(".devices button").nth(2).hover();
