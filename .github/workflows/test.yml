@@ -16,6 +16,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # The committed standalone file must match the source.
+      - run: cmp dist/EnergieKlar.html EnergieKlar.html
+        shell: bash
       - run: npx playwright install chromium firefox webkit
       - run: npm run test:ui
       - uses: actions/upload-artifact@v7

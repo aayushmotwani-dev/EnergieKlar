@@ -9,8 +9,7 @@
     "test": "vitest run src",
     "preview": "vite preview",
     "test:ui": "playwright test",
-    "deploy": "npm run build && node scripts/integrate.mjs && node scripts/deploy.mjs",
-    "design": "node scripts/design.mjs"
+    "deploy": "npm run build && node scripts/integrate.mjs && node scripts/deploy.mjs"
   },
   "dependencies": {
     "react": "19.2.7",

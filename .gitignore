@@ -1,7 +1,6 @@
 node_modules/
 dist/
 site/
-design/
 .env*
 .vercel/
 test-results/

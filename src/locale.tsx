@@ -54,7 +54,7 @@ function localeFor(lang: Language, choose: (next: Language) => void) {
     cents % 100 ? money(cents) : wholeCurrency.format(cents / 100);
   const rate = en
     ? money(tariff.centsPerKwh) + "/kWh"
-    : tariff.centsPerKwh + " ct/kWh";
+    : tariff.centsPerKwh + "\u00a0ct/kWh";
   const decimal = (n: number) => number.format(n);
   const amount = (cents: number) => money(Math.abs(cents));
   const balance = (cents: number) =>
