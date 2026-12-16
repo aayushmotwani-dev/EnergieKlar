@@ -108,6 +108,8 @@ test("generated host relays selections and rejects unrelated messages", async ({
   await expect(page.locator(".roomControls strong")).toHaveText(
     "Waschmaschine",
   );
+  // Firefox keeps key presses in the iframe until the slider is really clicked.
+  await page.getByLabel("Blickwinkel").click();
   await page.getByLabel("Blickwinkel").press("End");
   await expect(room.locator("body")).toHaveAttribute("data-state", "washer-33");
   await room.locator("canvas").dispatchEvent("webglcontextlost");

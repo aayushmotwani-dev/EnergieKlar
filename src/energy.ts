@@ -9,8 +9,12 @@ export const history = [240, 215, 200, 180, 170, 160, 170] as const;
 export const meterStart = 12500;
 export const july = meterStart + history.reduce((s, n) => s + n, 0);
 export const demoReading = 14021;
-export const future = 879;
+export const forecastMonths = [190, 207, 227, 255] as const;
+export const future = forecastMonths.reduce((s, n) => s + n, 0);
 export const weeks = 17;
+export const lastYear = { kwh: 2200, paidCents: 84000 } as const;
+export const highUsageKwh = 5000;
+export const maxMonthlyCents = 100000;
 function natural(n: number) {
   if (!Number.isSafeInteger(n) || n < 0) throw new RangeError("Invalid amount");
 }
@@ -43,11 +47,6 @@ export function installment(total: number, paid: number, count: number) {
   if (count === 0) return null;
   return Math.max(0, Math.ceil((total - paid) / count));
 }
-export const recommendedMonthlyCents = installment(
-  bill(scenario.annualKwh, 0).totalCents,
-  scenario.paidCents,
-  scenario.remainingMonths,
-)!;
 export const appliances = [
   {
     id: "dryer",
@@ -124,7 +123,7 @@ export function meterError(
     return en
       ? "This reading is lower than July’s. Check the meter number and register. This demo does not cover replacement meters or rollovers."
       : "Der Stand liegt unter dem Juli-Wert. Prüfen Sie Zählernummer und Register. Zählerwechsel und Überlauf sind in dieser Demo nicht abgebildet.";
-  if (value - previous > 5000 && !confirmed)
+  if (value - previous > highUsageKwh && !confirmed)
     return en
       ? "Usage is unusually high. Please check the reading."
       : "Der Verbrauch ist ungewöhnlich hoch. Bitte prüfen Sie den Wert.";
@@ -144,10 +143,15 @@ export function project(reading: number, monthly: number, uses: Uses) {
     toDate,
     kwh,
     remaining,
-    payments: monthly * 4,
-    next: installment(f.totalCents, scenario.paidCents, 4)!,
+    payments: monthly * scenario.remainingMonths,
+    next: installment(
+      f.totalCents,
+      scenario.paidCents,
+      scenario.remainingMonths,
+    )!,
   };
 }
+export type Plan = ReturnType<typeof project>;
 export function parseEuro(s: string) {
   if (!/^\d{1,8}([.,]\d{1,2})?$/.test(s.trim())) return null;
   return Math.round(Number(s.replace(",", ".")) * 100);

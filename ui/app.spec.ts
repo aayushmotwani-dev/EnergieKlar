@@ -50,6 +50,71 @@ test("payment changes the amount due and leaves annual cost unchanged", async ({
   await expect(page.locator(".annual")).toContainText("944,00");
   await expect(page.locator(".heroSum")).toContainText("42,00");
 });
+test("monthly payments stop at €1,000 and keep the last valid forecast", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.getByText("Abschlag prüfen").click();
+  const field = page.locator("#euro"),
+    outcome = page.locator(".outcome"),
+    alert = page.getByRole("alert");
+  await field.fill("0");
+  await expect(outcome).toContainText("384,00");
+  await field.fill("1000");
+  await expect(alert).toHaveCount(0);
+  await expect(outcome).toContainText("3.616,00");
+  await field.fill("1000,01");
+  await expect(alert).toContainText("höchstens 1.000 €");
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(outcome).toContainText("3.616,00");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(alert).toContainText("no more than €1,000");
+  await field.fill("1000");
+  await page.getByText("Back to overview").click();
+  await expect(page.locator(".heroSum")).toHaveText("€3,616.00");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+test("the suggested payment stays within the limit for extreme usage", async ({
+  page,
+}) => {
+  await page.getByText("Zählerstand eingeben").click();
+  await page.locator("#reading").fill("99999999");
+  await page.getByRole("checkbox").check();
+  await page.getByText("Prognose aktualisieren").click();
+  await page.getByRole("navigation").getByText("Abschlag").click();
+  await expect(page.getByText(/Die Demo erlaubt höchstens/)).toBeVisible();
+  await page.getByRole("button", { name: /1.000,00.*übernehmen/ }).click();
+  await expect(page.locator("#euro")).toHaveValue("1000,00");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+test("chart labels fit beside the bars for every scale", async ({ page }) => {
+  const fits = () =>
+    page.evaluate(() => {
+      const card = document.querySelector(".chart")!.getBoundingClientRect();
+      const plot = document.querySelector(".plot")!.getBoundingClientRect();
+      return Array.from(document.querySelectorAll(".gridline span")).every(
+        (s) => {
+          const r = s.getBoundingClientRect();
+          return r.left > card.left && r.right < plot.left;
+        },
+      );
+    });
+  expect(await fits()).toBe(true);
+  for (const reading of ["18000", "30000", "99999999"]) {
+    await page.getByRole("navigation").getByText("Zählerstand").click();
+    await page.locator("#reading").fill(reading);
+    const confirm = page.getByRole("checkbox");
+    if (await confirm.count()) await confirm.check();
+    await page.getByText("Prognose aktualisieren").click();
+    await page.getByRole("navigation").getByText("Übersicht").click();
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await fits(), reading + " at " + width).toBe(true);
+    }
+  }
+});
 test("meter correction, warning, reset", async ({ page }) => {
   await page.getByText("Zählerstand eingeben").click();
   const field = page.locator("#reading"),
@@ -103,6 +168,7 @@ test("monthly consumption, accessible data table and details", async ({
 test("keyboard, help and accessible controls", async ({ page }) => {
   await page.getByLabel("Hilfe zur Demo").click();
   await page.getByText("Zum Energie-Labor").click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await page.getByRole("slider", { name: "Trockengänge" }).press("ArrowLeft");
   await expect(page.locator(".outcome")).toContainText("11,56");
   await page.getByText("Änderungen verwerfen").click();

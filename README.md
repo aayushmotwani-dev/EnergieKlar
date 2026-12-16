@@ -16,7 +16,7 @@
 
 Beim ersten Öffnen startet die App auf Deutsch. Oben lässt sich die Sprache über **Deutsch** und **English** wechseln, auf kleinen Bildschirmen über **DE** und **EN**. Die aktuelle Ansicht, alle Eingaben und die Prognose bleiben erhalten. Wenn der Browser die lokale Speicherung zulässt, merkt er sich die Sprachwahl.
 
-Die Datei [EnergieKlar.html](https://raw.githubusercontent.com/aayushmotwani-dev/EnergieKlar/main/EnergieKlar.html) herunterladen und lokal im Browser öffnen. Falls der Browser den Quelltext anzeigt, die Datei zuerst mit der Endung `.html` speichern. Die Demo funktioniert ohne Anmeldung, Server und externe Daten. **Demo → Ausgangswerte wiederherstellen** setzt alle Eingaben zurück. Vor jedem Beispiel mit den Ausgangswerten starten.
+Die Datei [EnergieKlar.html](https://github.com/aayushmotwani-dev/EnergieKlar/releases/latest/download/EnergieKlar.html) herunterladen und lokal im Browser öffnen. Die Demo funktioniert ohne Anmeldung, Server und externe Daten. **Demo → Ausgangswerte wiederherstellen** setzt alle Eingaben zurück. Vor jedem Beispiel mit den Ausgangswerten starten.
 
 | Experiment | Bedienung | Jahreskosten | Nachzahlung |
 | --- | --- | ---: | ---: |
@@ -37,6 +37,7 @@ Auf der Übersicht öffnet ein Klick auf ein Gerät direkt das **Energie-Labor**
 
 - Ausgangswert 2.400 kWh × 0,34 €/kWh + 128 € Grundpreis = 944 €. Bereits gezahlt sind 560 €. Geplant sind vier weitere Abschläge à 70 €.
 - Ein entfallener Trockengang pro Woche spart im Beispiel 2 kWh × 17 Wochen = 34 kWh. Bis Jahresende entspricht das 11,56 €. Der 52-Wochen-Vergleich wird separat ausgewiesen.
+- Der monatliche Abschlag lässt sich in der Demo von 0 € bis 1.000 € einstellen.
 - Ein Zählerstand unter dem Juli-Wert von 13.835 kWh wird abgelehnt. Eine Differenz über 5.000 kWh erfordert eine Bestätigung. Diese Schwelle ist eine Annahme der Demo.
 - Der Prototyp verwendet einen einzelnen Stromzähler und einen konstanten Tarif. Einspeisung, Zählerwechsel und zeitvariable Preise sind nicht modelliert. Es werden keine Vertragsdaten geändert.
 
@@ -49,7 +50,7 @@ npm ci
 npm run dev
 ```
 
-Der Produktionsbuild prüft die Typen, führt 27 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Playwright prüft Chromium, Firefox, WebKit und zwei Geräteprofile (iPhone 13 und Pixel 5). Mit `EK_BROWSER=chrome` verwendet das Chromium-Projekt das installierte Chrome. Für die Schriftprüfung lässt sich mit `EK_INTER_FILE` eine lokale Inter-TTF angeben.
+Der Produktionsbuild prüft die Typen, führt 29 automatisierte Tests aus und erstellt eine eigenständige HTML-Datei. Playwright prüft Chromium, Firefox, WebKit und zwei Geräteprofile (iPhone 13 und Pixel 5). Mit `EK_BROWSER=chrome` verwendet das Chromium-Projekt das installierte Chrome. Für die Schriftprüfung lässt sich mit `EK_INTER_FILE` eine lokale Inter-TTF angeben.
 
 ```sh
 npm run build

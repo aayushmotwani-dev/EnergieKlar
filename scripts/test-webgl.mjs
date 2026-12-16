@@ -45,7 +45,11 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
-      if (m.type() === "error" || /Exception|shader error/i.test(m.text()))
+      // Firefox warns about the exception format in Unity's compiled WASM.
+      if (
+        m.type() === "error" ||
+        (m.type() !== "warning" && /Exception|shader error/i.test(m.text()))
+      )
         errors.push(m.text().slice(0, 400));
     });
     try {

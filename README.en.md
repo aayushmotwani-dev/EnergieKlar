@@ -18,7 +18,7 @@ EnergieKlar lets you try both choices on the same fictional account. The dashboa
 
 ## Try it offline
 
-[Download the standalone HTML file](https://raw.githubusercontent.com/aayushmotwani-dev/EnergieKlar/main/EnergieKlar.html) and open it in a browser. If the browser displays source text, save the file with the `.html` extension first. No installation, account or external data is required. For a live demo, open the downloaded file in a current desktop browser. If a viewer blocks JavaScript, the file includes a static summary. Some email clients block HTML attachments entirely.
+[Download the standalone HTML file](https://github.com/aayushmotwani-dev/EnergieKlar/releases/latest/download/EnergieKlar.html) and open it in a browser. No installation, account or external data is required. For a live demo, open the downloaded file in a current desktop browser. If a viewer blocks JavaScript, the file includes a static summary. Some email clients block HTML attachments entirely.
 
 Start each experiment from **Demo → Restore original values** or reload the page.
 
@@ -44,6 +44,7 @@ The scenario starts on 31 August 2026. All figures are illustrative.
 - **Annual cost** comes to 2,400 kWh × €0.34/kWh + €128 fixed charge = **€944**.
 - **Payments** include €560 already paid and four planned payments of €70. That leaves €104 outstanding. Paying €96 for each of the four months covers the full amount.
 - **Appliance changes** affect 17 full weeks. One fewer 2 kWh dryer cycle a week saves 34 kWh. The separate 52-week comparison is for context.
+- **Monthly payments** can be set from €0 to €1,000 in the demo.
 - **Meter validation** rejects readings below July’s 13,835 kWh. An increase above 5,000 kWh requires confirmation. This threshold is specific to the demo.
 
 The model assumes a single import meter and a fixed tariff. It excludes feed-in, time-of-use pricing and meter replacement. The app never changes a real energy contract.
@@ -65,7 +66,7 @@ npx playwright install chromium firefox webkit
 npm run test:ui
 ```
 
-The build runs TypeScript checks and 27 Vitest tests, then creates `dist/EnergieKlar.html`. Playwright runs Chromium, Firefox, WebKit and the iPhone 13 and Pixel 5 profiles. Set `EK_BROWSER=chrome` for installed Chrome. Set `EK_INTER_FILE` to a local Inter TTF to test that face when it is unavailable on the system. They cover the main screens at viewport widths from 320 to 1,440 pixels, both themes, language switching, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
+The build runs TypeScript checks and 29 Vitest tests, then creates `dist/EnergieKlar.html`. Playwright runs Chromium, Firefox, WebKit and the iPhone 13 and Pixel 5 profiles. Set `EK_BROWSER=chrome` for installed Chrome. Set `EK_INTER_FILE` to a local Inter TTF to test that face when it is unavailable on the system. They cover the main screens at viewport widths from 320 to 1,440 pixels, both themes, language switching, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
 
 ## Architecture
 
@@ -73,7 +74,7 @@ The build runs TypeScript checks and 27 Vitest tests, then creates `dist/Energie
 | --- | --- |
 | Forecast | [energy.ts](src/energy.ts) uses integer cents for money and watt-hours for appliance differences. |
 | Language | [locale.tsx](src/locale.tsx) handles language preferences and formats amounts in euros for each language. |
-| Web interface | [main.tsx](src/main.tsx) handles the invoice, meter, payment planner and appliance experiments. |
+| Web interface | [main.tsx](src/main.tsx) holds the shared state, header and dialogs. Each screen has its own file: [Overview](src/Overview.tsx), [Invoice](src/Invoice.tsx), [Payment](src/Payment.tsx), [Meter](src/Meter.tsx) and [Lab](src/Lab.tsx). |
 | Portable 3D view | [Room.tsx](src/Room.tsx) projects the mesh onto a canvas and uses a depth buffer for visibility and picking. |
 | Unity | [EnergyRoom.cs](Unity/Assets/EnergyRoom.cs) builds the same mesh at runtime and handles camera rotation and appliance selection. |
 | WebGL bridge | [integrate.mjs](scripts/integrate.mjs) generates a same-origin host. The app checks the sender window, origin, message version and device ID. All cost calculations stay in TypeScript. |

@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { ApplianceId } from "./energy";
+import { tariff, type ApplianceId } from "./energy";
 
 type Language = "de" | "en";
 const preference = "energieklar.language";
@@ -42,8 +42,19 @@ function localeFor(lang: Language, choose: (next: Language) => void) {
     style: "currency",
     currency: "EUR",
   });
+  const wholeCurrency = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const money = (cents: number) => currency.format(cents / 100);
+  const euros = (cents: number) =>
+    cents % 100 ? money(cents) : wholeCurrency.format(cents / 100);
+  const rate = en
+    ? money(tariff.centsPerKwh) + "/kWh"
+    : tariff.centsPerKwh + " ct/kWh";
   const decimal = (n: number) => number.format(n);
   const amount = (cents: number) => money(Math.abs(cents));
   const balance = (cents: number) =>
@@ -55,7 +66,20 @@ function localeFor(lang: Language, choose: (next: Language) => void) {
   const device = (id: ApplianceId) => devices[lang][id][0];
   const unit = (id: ApplianceId, count?: number) =>
     devices[lang][id][count === 1 ? 2 : 1];
-  return { lang, en, t, money, decimal, amount, balance, device, unit, choose };
+  return {
+    lang,
+    en,
+    t,
+    money,
+    euros,
+    rate,
+    decimal,
+    amount,
+    balance,
+    device,
+    unit,
+    choose,
+  };
 }
 
 const LanguageContext = createContext<ReturnType<typeof localeFor> | null>(

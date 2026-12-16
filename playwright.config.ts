@@ -25,7 +25,7 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: chromium },
-    { name: "firefox", use: { browserName: "firefox" } },
+    { name: "firefox", use: { browserName: "firefox", offline: false } },
     { name: "webkit", use: { browserName: "webkit", offline: false } },
     {
       name: "iphone",

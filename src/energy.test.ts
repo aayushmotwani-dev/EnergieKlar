@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   bill,
   forecast,
-  recommendedMonthlyCents,
   annualEnergy,
   meterError,
   isApplianceMessage,
@@ -11,7 +10,6 @@ import {
 describe("billing", () => {
   it("reconciles forecast", () => {
     expect(forecast(7000).balanceCents).toBe(10400);
-    expect(recommendedMonthlyCents).toBe(9600);
     expect(forecast(9600).balanceCents).toBe(0);
   });
   it("handles credit and zero usage", () => {

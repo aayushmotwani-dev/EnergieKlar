@@ -18,6 +18,8 @@ public sealed class EnergyRoom : MonoBehaviour
     float cameraYaw = float.NaN;
     float yaw = 19f;
 #if UNITY_WEBGL && !UNITY_EDITOR
+    const int IdleInterval = 30;
+    int framesToDraw;
     [DllImport("__Internal")] static extern void EKChoose(string id);
     [DllImport("__Internal")] static extern void EKHover(string id);
 #endif
@@ -76,6 +78,14 @@ public sealed class EnergyRoom : MonoBehaviour
         SelectDevice(selected);
         PositionCamera();
     }
+    // Input is still checked on idle frames. Only the drawing pauses.
+    void Redraw()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        framesToDraw = 2;
+        OnDemandRendering.renderFrameInterval = 1;
+#endif
+    }
     void PositionCamera()
     {
         if (cameraWidth == view.pixelWidth && cameraHeight == view.pixelHeight && cameraYaw == yaw) return;
@@ -85,6 +95,7 @@ public sealed class EnergyRoom : MonoBehaviour
         var rotation=Quaternion.Euler(23f,-yaw,0);
         view.transform.SetPositionAndRotation(new Vector3(0,1.42f,0)-rotation*Vector3.forward*18,rotation);
         view.orthographicSize=Mathf.Max(3.42f,5.25f/Mathf.Max(.1f,view.aspect));
+        Redraw();
     }
     public void SetAngle(string angle)
     {
@@ -107,11 +118,13 @@ public sealed class EnergyRoom : MonoBehaviour
             pair.Value.SetFloat("_Hover",over ? 1 : 0);
             pair.Value.SetInt("_Mask",active || over ? 1 : 0);
         }
+        Redraw();
     }
     public void SetTheme(string theme)
     {
         if(theme=="dark")view.backgroundColor=new Color32(27,60,57,255);
         if(theme=="light")view.backgroundColor=new Color32(225,244,233,255);
+        Redraw();
     }
     public void SetKeyboard(string id)
     {
@@ -177,6 +190,10 @@ public sealed class EnergyRoom : MonoBehaviour
     }
     void Update()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if(framesToDraw > 0) framesToDraw--;
+        else OnDemandRendering.renderFrameInterval = IdleInterval;
+#endif
         PositionCamera();
         var pos=Input.mousePosition;
         if(!view.pixelRect.Contains(pos)){ Hover(null);return; }
