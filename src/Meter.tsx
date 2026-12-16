@@ -29,8 +29,8 @@ export function Meter({
         <h2>{t("Stromzähler EK-001", "Electricity meter EK-001")}</h2>
         <p>
           {t(
-            "Hier können Sie den Zählerstand vom 31. August korrigieren. Die Prognose rechnet dann mit dem neuen Verbrauch im August. Die Schätzung für September bis Dezember bleibt gleich.",
-            "You can correct the reading for 31 August here. The forecast then uses the new August consumption. The estimate for September to December stays the same.",
+            "Der Zähler zeigt den gesamten Verbrauch seit dem Einbau. Falls der Stand vom 31. August nicht stimmt, können Sie ihn hier korrigieren. Die Prognose rechnet dann mit dem neuen Verbrauch im August. Die Schätzung für September bis Dezember bleibt gleich.",
+            "The meter shows the total since it was installed. If the reading for 31 August is wrong, you can correct it here. The forecast then uses the new August consumption. The estimate for September to December stays the same.",
           )}
         </p>
         <Rows
@@ -58,8 +58,8 @@ export function Meter({
         >
           <label htmlFor="reading">
             {t(
-              "Zählerstand am 31.08.2026 (kWh)",
-              "Meter reading on 31 August 2026 (kWh)",
+              "Korrigierter Stand vom 31.08.2026 (kWh)",
+              "Corrected reading for 31 August 2026 (kWh)",
             )}
           </label>
           <input

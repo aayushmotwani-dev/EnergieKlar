@@ -18,7 +18,7 @@ const screens: Record<string, string[]> = {
   uebersicht: ["Stromübersicht", "Electricity overview"],
   rechnung: ["Jahresrechnung 2025", "2025 annual bill"],
   abschlag: ["Abschlag planen", "Plan payments"],
-  zaehlerstand: ["Zählerstand erfassen", "Enter a meter reading"],
+  zaehlerstand: ["Zählerstand korrigieren", "Correct the meter reading"],
   "energie-labor": ["Energie-Labor", "Energy Lab"],
 };
 const texts = [

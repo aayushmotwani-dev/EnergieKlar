@@ -80,7 +80,7 @@ test("monthly payments stop at €1,000 and keep the last valid forecast", async
 test("the suggested payment stays within the limit for extreme usage", async ({
   page,
 }) => {
-  await page.getByText("Zählerstand eingeben").click();
+  await page.getByText("Zählerstand korrigieren").click();
   await page.locator("#reading").fill("99999999");
   await page.getByRole("checkbox").check();
   await page.getByText("Prognose aktualisieren").click();
@@ -117,7 +117,7 @@ test("chart labels fit beside the bars for every scale", async ({ page }) => {
   }
 });
 test("meter correction, warning, reset", async ({ page }) => {
-  await page.getByText("Zählerstand eingeben").click();
+  await page.getByText("Zählerstand korrigieren").click();
   const field = page.locator("#reading"),
     submit = page.getByText("Prognose aktualisieren");
   await field.fill("12.100");
@@ -179,7 +179,7 @@ test("keyboard, help and accessible controls", async ({ page }) => {
 });
 test("high reading only after confirmation", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
-  await page.getByText("Zählerstand eingeben").click();
+  await page.getByText("Zählerstand korrigieren").click();
   await page.locator("#reading").fill("99999999");
   await page.getByRole("checkbox").check();
   await page.getByText("Prognose aktualisieren").click();
@@ -295,6 +295,17 @@ test("the browser history moves between screens and keeps the values", async ({
   await page.getByRole("navigation").getByText("Rechnung").click();
   await page.reload();
   await expect(title).toHaveText("Jahresrechnung 2025");
+  // Go back in the moment after the first render, as a quick Back after a reload can.
+  await page.addInitScript(() =>
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector("#root h1[tabindex]")) return;
+      observer.disconnect();
+      history.replaceState(null, "", "#abschlag");
+      dispatchEvent(new PopStateEvent("popstate"));
+    }).observe(document, { childList: true, subtree: true }),
+  );
+  await page.reload();
+  await expect(title).toHaveText("Abschlag planen");
 });
 test("the minus button keeps the keyboard focus at zero", async ({ page }) => {
   await page.getByRole("navigation").getByText("Energie-Labor").click();

@@ -16,7 +16,7 @@ export function Quick({
       {(
         [
           [
-            t("Zählerstand eingeben", "Enter meter reading"),
+            t("Zählerstand korrigieren", "Correct meter reading"),
             decimal(reading) + t(" kWh · 31.08.2026", " kWh · 31 Aug 2026"),
             Gauge,
             3,

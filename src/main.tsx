@@ -62,7 +62,7 @@ function App() {
     t("Stromübersicht", "Electricity overview"),
     t("Jahresrechnung 2025", "2025 annual bill"),
     t("Abschlag planen", "Plan payments"),
-    t("Zählerstand erfassen", "Enter a meter reading"),
+    t("Zählerstand korrigieren", "Correct the meter reading"),
     t("Energie-Labor", "Energy Lab"),
   ];
 
@@ -126,7 +126,8 @@ function App() {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }
-  useEffect(() => {
+  // Listen before the first paint. A quick Back after a reload would get lost otherwise.
+  useLayoutEffect(() => {
     const back = () => {
       const i = linkedPage();
       if (i < 0 || i === page) return;
