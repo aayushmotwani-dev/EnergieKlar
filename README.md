@@ -103,7 +103,7 @@ node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 
-Im Energie-Labor **Unity WebGL** wählen. Mit `/?unity=1` startet Unity dort ohne Klick. Unity lädt rund 17 MB, deshalb erst auf Wunsch. Geräte mit höchstens 2 GB gemeldetem Speicher behalten die lokale Ansicht.
+Im Energie-Labor **Unity WebGL** wählen. Mit `/?unity=1` startet Unity dort ohne Klick. Unity lädt in der Live-Demo rund 5 MB (entpackt 17 MB), deshalb erst auf Wunsch. Geräte mit höchstens 2 GB gemeldetem Speicher behalten die lokale Ansicht.
 
 Der [WebGL-Test](scripts/test-webgl.mjs) prüft den echten Unity-Player. `EK_ENGINE` wählt `chromium`, `firefox` oder `webkit`, `EK_DEVICE` bei Bedarf `iPhone 13` oder `Pixel 5`.
 

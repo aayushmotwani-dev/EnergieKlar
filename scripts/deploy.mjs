@@ -28,13 +28,13 @@ const player = [
 ];
 const allowed = [".nojekyll", "NOTICE.txt", "index.html", ...player].sort();
 
-// Unity has to be rebuilt by hand, so point out an outdated player.
+// Unity has to be rebuilt by hand. Git also updates these times on checkout.
 const built = statSync("Unity/Build/Room/Build/Room.wasm").mtimeMs;
 const newer = list("Unity/Assets").filter(
   (f) => statSync(join("Unity/Assets", f)).mtimeMs > built,
 );
 if (newer.length)
-  console.warn("Changed after the Unity build:", newer.join(", "));
+  console.warn("Newer than the Unity build, rebuild it if you edited:", newer.join(", "));
 
 rmSync("site", { recursive: true, force: true });
 for (const file of ["NOTICE.txt", ...player]) {

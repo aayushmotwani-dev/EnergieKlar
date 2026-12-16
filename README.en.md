@@ -103,7 +103,7 @@ node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 
-Choose **Unity WebGL** in the Energy Lab. Adding `/?unity=1` starts Unity there without the click. Unity downloads about 17 MB, so it loads only on request. Devices reporting 2 GB of memory or less keep the local view.
+Choose **Unity WebGL** in the Energy Lab. Adding `/?unity=1` starts Unity there without the click. In the live demo Unity downloads about 5 MB (17 MB unpacked), so it loads only on request. Devices reporting 2 GB of memory or less keep the local view.
 
 The [WebGL test](scripts/test-webgl.mjs) checks the real Unity player. `EK_ENGINE` selects `chromium`, `firefox` or `webkit`, and `EK_DEVICE` optionally `iPhone 13` or `Pixel 5`.
 
