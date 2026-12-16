@@ -12,9 +12,14 @@ public sealed class EnergyRoom : MonoBehaviour
     readonly List<Mesh> meshes = new List<Mesh>();
     Camera view;
     string selected = "dryer";
+    string hovered, keyboard;
+    bool pointerEnabled = true;
+    int cameraWidth, cameraHeight;
+    float cameraYaw = float.NaN;
     float yaw = 19f;
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] static extern void EKChoose(string id);
+    [DllImport("__Internal")] static extern void EKHover(string id);
 #endif
     public static Geometry Read()
     {
@@ -34,13 +39,14 @@ public sealed class EnergyRoom : MonoBehaviour
         // The parent page owns the slider and device buttons. Keep rendering while it has focus.
         Application.runInBackground = true;
         Application.targetFrameRate = 30;
+        EKHover("");
 #endif
         gameObject.name = "EnergyRoom";
         view = new GameObject("Wohnung").AddComponent<Camera>();
         view.transform.SetParent(transform,false);
         view.orthographic = true;
         view.clearFlags = CameraClearFlags.SolidColor;
-        view.backgroundColor = new Color32(232,246,239,255);
+        SetTheme("light");
         var shader = Resources.Load<Shader>("RoomColor");
         if (!shader) throw new InvalidOperationException("Room shader missing");
         foreach (var part in Read().parts)
@@ -64,16 +70,18 @@ public sealed class EnergyRoom : MonoBehaviour
             var mat = new Material(shader);
             materials.Add(part.id,mat);
             obj.AddComponent<MeshRenderer>().sharedMaterial=mat;
-            if(part.id!="room") {
-                var box=obj.AddComponent<BoxCollider>();
-                box.center=m.bounds.center; box.size=m.bounds.size;
-            }
+            if(part.id!="room")
+                obj.AddComponent<MeshCollider>().sharedMesh=m;
         }
         SelectDevice(selected);
         PositionCamera();
     }
     void PositionCamera()
     {
+        if (cameraWidth == view.pixelWidth && cameraHeight == view.pixelHeight && cameraYaw == yaw) return;
+        cameraWidth = view.pixelWidth;
+        cameraHeight = view.pixelHeight;
+        cameraYaw = yaw;
         var rotation=Quaternion.Euler(23f,-yaw,0);
         view.transform.SetPositionAndRotation(new Vector3(0,1.42f,0)-rotation*Vector3.forward*18,rotation);
         view.orthographicSize=Mathf.Max(3.42f,5.25f/Mathf.Max(.1f,view.aspect));
@@ -85,9 +93,80 @@ public sealed class EnergyRoom : MonoBehaviour
     }
     public void SelectDevice(string id)
     {
-        if(id=="room"||!materials.ContainsKey(id))return;
+        if(!Valid(id))return;
         selected=id;
-        foreach(var pair in materials)pair.Value.SetFloat("_Chosen",pair.Key==id?1:0);
+        Refresh();
+    }
+    bool Valid(string id) => !string.IsNullOrEmpty(id) && id != "room" && materials.ContainsKey(id);
+    void Refresh()
+    {
+        foreach(var pair in materials)
+        {
+            bool active = pair.Key == selected, over = pair.Key == (hovered ?? keyboard);
+            pair.Value.SetFloat("_Chosen",active ? 1 : 0);
+            pair.Value.SetFloat("_Hover",over ? 1 : 0);
+            pair.Value.SetInt("_Mask",active || over ? 1 : 0);
+        }
+    }
+    public void SetTheme(string theme)
+    {
+        if(theme=="dark")view.backgroundColor=new Color32(27,60,57,255);
+        if(theme=="light")view.backgroundColor=new Color32(225,244,233,255);
+    }
+    public void SetKeyboard(string id)
+    {
+        keyboard=Valid(id)?id:null;
+        Refresh();
+    }
+    public void SetPointer(string state)
+    {
+        pointerEnabled=state=="on";
+        if(!pointerEnabled) Hover(null);
+    }
+    void Hover(string id)
+    {
+        if(hovered==id)return;
+        hovered=id;
+        Refresh();
+#if UNITY_WEBGL && !UNITY_EDITOR
+        EKHover(id ?? "");
+#endif
+    }
+    public string PointAt(Ray ray, bool allowHover)
+    {
+        // The procedural meshes are double sided, including faces with reversed winding.
+        bool previous=Physics.queriesHitBackfaces;
+        string id=null;
+        try
+        {
+            Physics.queriesHitBackfaces=true;
+            if(Physics.Raycast(ray,out var hit,60) && Valid(hit.collider.name))id=hit.collider.name;
+        }
+        finally { Physics.queriesHitBackfaces=previous; }
+        Hover(allowHover?id:null);
+        return id;
+    }
+    // Draw only the active silhouettes. Screen offsets also work on the thin lamp stem.
+    void OnRenderObject()
+    {
+        if(Camera.current!=view)return;
+        foreach(var pair in materials)
+        {
+            bool chosen=pair.Key==selected;
+            if(!chosen && pair.Key!=(hovered??keyboard))continue;
+            var filter=transform.Find(pair.Key).GetComponent<MeshFilter>();
+            var mat=pair.Value;
+            for(int rim=1;rim>=0;rim--)
+            {
+                mat.SetFloat("_Rim",rim);
+                for(int i=0;i<8;i++)
+                {
+                    float angle=i*Mathf.PI/4f;
+                    mat.SetVector("_Offset",new Vector4(Mathf.Cos(angle),Mathf.Sin(angle),0,0)*((chosen?4:2)+rim));
+                    if(mat.SetPass(1)) Graphics.DrawMeshNow(filter.sharedMesh,filter.transform.localToWorldMatrix);
+                }
+            }
+        }
     }
     void Choose(string id)
     {
@@ -99,8 +178,10 @@ public sealed class EnergyRoom : MonoBehaviour
     void Update()
     {
         PositionCamera();
-        if(Input.GetMouseButtonDown(0) && Physics.Raycast(view.ScreenPointToRay(Input.mousePosition),out var hit,60))
-            Choose(hit.collider.gameObject.name);
+        var pos=Input.mousePosition;
+        if(!view.pixelRect.Contains(pos)){ Hover(null);return; }
+        var id=PointAt(view.ScreenPointToRay(pos),pointerEnabled && Input.touchCount==0);
+        if(Input.GetMouseButtonDown(0) && id!=null) Choose(id);
     }
 #if !UNITY_WEBGL || UNITY_EDITOR
     void OnGUI()

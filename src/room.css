@@ -32,7 +32,7 @@
 .roomView iframe {
   width: 100%;
   display: block;
-  cursor: pointer;
+  aspect-ratio: 12 / 7;
 }
 .roomView iframe {
   position: absolute;
@@ -63,4 +63,22 @@
 }
 .ekRoom input[type="range"] {
   background: var(--track);
+}
+
+.roomTip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  max-width: calc(100% - 8px);
+  padding: 5px 8px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  border-radius: 8px;
+  white-space: normal;
+  width: max-content;
+}
+.roomHint {
+  z-index: 1;
 }

@@ -74,18 +74,22 @@ public static class EnergyRoomCheck
                 foreach(var id in ids)
                 {
                     var item=room.transform.Find(id);
-                    var box=item.GetComponent<BoxCollider>();
-                    var point=camera.WorldToViewportPoint(box.bounds.center);
+                    var mesh=item.GetComponent<MeshCollider>();
+                    Require(mesh && mesh.sharedMesh==item.GetComponent<MeshFilter>().sharedMesh,"Collider "+id);
+                    var point=camera.WorldToViewportPoint(mesh.bounds.center);
                     Require(point.x>0 && point.x<1 && point.y>0 && point.y<1 && point.z>0, "Off screen: "+id);
-                    RaycastHit hit;
-                    Require(Physics.Raycast(camera.ViewportPointToRay(point),out hit,60) && hit.collider==box,"Picking "+id);
+                    var ray=camera.ViewportPointToRay(point);
+                    Require(room.PointAt(ray,true)==id,"Picking "+id);
                     room.SelectDevice(id);
                     room.SelectDevice("invalid-id");
                     foreach(var other in ids)
                     {
                         var mat=room.transform.Find(other).GetComponent<Renderer>().sharedMaterial;
+                        Require(mat.GetFloat("_Hover")== (id==other?1f:0f), "Hover "+id);
                         Require(mat.GetFloat("_Chosen")== (id==other?1f:0f), "Highlight "+id);
                     }
+                    room.PointAt(ray,false);
+                    Require(item.GetComponent<Renderer>().sharedMaterial.GetFloat("_Hover")==0,"Clear hover");
                     checks++;
                 }
             }
@@ -111,7 +115,7 @@ public static class EnergyRoomCheck
                 RenderTexture.ReleaseTemporary(target);
                 UnityEngine.Object.Destroy(screenshot);
             }
-            string message="PASS | Wohnung.unity | "+triangles+" triangles | shader | "+checks+" raycasts and exclusive highlights | 3 camera angles";
+            string message="PASS | Wohnung.unity | "+triangles+" triangles | shader | "+checks+" raycasts, hover and exclusive highlights | 3 camera angles";
             File.WriteAllText("Logs/RoomCheck.txt",message);
             Debug.Log(message);
         }

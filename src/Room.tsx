@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "./locale";
-import { appliances, isApplianceMessage, type ApplianceId } from "./energy";
+import {
+  appliances,
+  isApplianceMessage,
+  isHoverMessage,
+  type Uses,
+  type ApplianceId,
+} from "./energy";
 import geometry from "./room.json";
 import "./room.css";
 
-// Software depth buffer for the self-contained file. The mesh, camera and hit IDs
-// are shared with the WebGL build. Render only after a selection or angle change.
-function paint(
-  canvas: HTMLCanvasElement,
-  yaw: number,
-  active: ApplianceId | null,
-) {
+// Cache geometry and visibility until the camera or backing size changes.
+function paint(canvas: HTMLCanvasElement, yaw: number) {
   const W = canvas.width,
     H = canvas.height,
     ctx = canvas.getContext("2d");
@@ -33,8 +34,7 @@ function paint(
       front * cos(p) + (y - 1.42) * sin(p),
     ];
   }
-  geometry.parts.forEach(({ id, faces: f }, index) => {
-    const chosen = id === active;
+  geometry.parts.forEach(({ faces: f }, index) => {
     for (let k = 0; k < f.length; k += 12) {
       const [x, y, z] = project(f[k], f[k + 1], f[k + 2]),
         [a, b, c] = project(f[k + 3], f[k + 4], f[k + 5]),
@@ -57,38 +57,119 @@ function paint(
           depth[at] = h;
           hit[at] = index;
           const px = at * 4;
-          buffer[px] = chosen ? f[k + 9] * 0.66 + 35 : f[k + 9];
-          buffer[px + 1] = chosen ? f[k + 10] * 0.66 + 87 : f[k + 10];
-          buffer[px + 2] = chosen ? f[k + 11] * 0.66 + 56 : f[k + 11];
+          buffer[px] = f[k + 9];
+          buffer[px + 1] = f[k + 10];
+          buffer[px + 2] = f[k + 11];
           buffer[px + 3] = 255;
         }
     }
   });
-  ctx.putImageData(pixels, 0, 0);
-  return (x: number, y: number) => {
-    const rect = canvas.getBoundingClientRect();
-    const index =
-      hit[
-        Math.floor(((y - rect.top) / rect.height) * H) * W +
-          Math.floor(((x - rect.left) / rect.width) * W)
-      ];
-    return geometry.parts[index]?.id;
+
+  const frame = ctx.createImageData(W, H);
+  const ids = geometry.parts.map(
+    (part) => appliances.find((a) => a.id === part.id)?.id ?? null,
+  );
+  const edges: number[][] = ids.map(() => []);
+  const positions: number[][] = ids.map(() => []);
+  for (let i = 0; i < hit.length; i++) {
+    const n = hit[i];
+    if (!ids[n]) continue;
+    positions[n].push(i);
+    if (
+      hit[i - 1] !== n ||
+      hit[i + 1] !== n ||
+      hit[i - W] !== n ||
+      hit[i + W] !== n
+    )
+      edges[n].push(i);
+  }
+  return {
+    at(x: number, y: number) {
+      const r = canvas.getBoundingClientRect();
+      if (
+        !r.width ||
+        !r.height ||
+        x < r.left ||
+        x > r.right ||
+        y < r.top ||
+        y > r.bottom
+      )
+        return null;
+      const col = Math.max(
+        0,
+        Math.min(W - 1, Math.floor(((x - r.left) * W) / r.width)),
+      );
+      const row = Math.max(
+        0,
+        Math.min(H - 1, Math.floor(((y - r.top) * H) / r.height)),
+      );
+      return ids[hit[row * W + col]];
+    },
+    draw(active: ApplianceId | null, hover: ApplianceId | null) {
+      const out = frame.data;
+      out.set(buffer);
+      const scale = W / Math.max(1, canvas.getBoundingClientRect().width);
+      ids.forEach((id, n) => {
+        if (!id || (id !== active && id !== hover)) return;
+        const chosen = id === active;
+        for (const i of positions[n]) {
+          for (let c = 0; c < 3; c++) {
+            const j = 4 * i + c;
+            if (chosen) out[j] = buffer[j] * 0.42 + [31, 230, 156][c] * 0.58;
+            if (id === hover)
+              out[j] = out[j] * 0.62 + [204, 255, 222][c] * 0.38;
+          }
+        }
+        // The white keyline keeps the dark green legible against dark furnishings.
+        for (const rim of [1, 0]) {
+          const radius = Math.max(
+            1,
+            Math.round((chosen ? 2 : 1) * scale) +
+              rim * Math.max(1, Math.round(scale * 0.65)),
+          );
+          for (const i of edges[n]) {
+            const x = i % W,
+              y = (i - x) / W;
+            for (let dy = -radius; dy <= radius; dy++) {
+              const dx = Math.floor(Math.sqrt(radius * radius - dy * dy));
+              if (y + dy < 0 || y + dy >= H) continue;
+              for (
+                let xx = Math.max(0, x - dx);
+                xx <= Math.min(W - 1, x + dx);
+                xx++
+              ) {
+                const j = 4 * ((y + dy) * W + xx);
+                out[j] = rim ? 255 : 0;
+                out[j + 1] = rim ? 255 : 74;
+                out[j + 2] = rim ? 255 : 54;
+                out[j + 3] = 255;
+              }
+            }
+          }
+        }
+      });
+      ctx.putImageData(frame, 0, 0);
+    },
   };
 }
 export default function Room({
   id,
   pick,
   compact = false,
+  uses,
+  keyboard = null,
   hint,
   dismiss,
 }: {
   compact?: boolean;
+  uses: Uses;
+  keyboard?: ApplianceId | null;
   hint: boolean;
   dismiss: () => void;
   id: ApplianceId | null;
   pick: (v: ApplianceId) => void;
 }) {
-  const { t, lang, device } = useLocale();
+  const { t, lang, device, decimal } = useLocale();
   const [angle, turn] = useState(19),
     [visible, reveal] = useState(!compact),
     [canvasFailed, setCanvasFailed] = useState(false),
@@ -126,22 +207,105 @@ export default function Room({
       cancelAnimationFrame(second);
     };
   }, [compact]);
+
+  const [hover, setHover] = useState<ApplianceId | null>(null);
+  const [size, resize] = useState(0);
+  const tip = useRef<HTMLSpanElement>(null);
+  const pending = useRef(0);
+  function clear() {
+    cancelAnimationFrame(pending.current);
+    pending.current = 0;
+    setHover(null);
+  }
+  function move(x: number, y: number, unity = false) {
+    if (!view.current) return;
+    const r = view.current.getBoundingClientRect();
+    if (tip.current) {
+      tip.current.style.left =
+        Math.max(
+          4,
+          Math.min(x - r.left + 12, r.width - tip.current.offsetWidth - 4),
+        ) + "px";
+      tip.current.style.top =
+        Math.max(
+          3,
+          Math.min(y - r.top + 12, r.height - tip.current.offsetHeight - 3),
+        ) + "px";
+    }
+    if (!unity) setHover(lookup.current?.at(x, y) ?? null);
+  }
+  useEffect(() => {
+    const el = view.current;
+    if (!el || !visible) return;
+    const fit = () =>
+      resize(
+        Math.min(
+          2400,
+          Math.max(
+            600,
+            Math.round(
+              el.clientWidth * Math.max(2, window.devicePixelRatio || 1),
+            ),
+          ),
+        ),
+      );
+    fit();
+    const ro =
+      typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", fit);
+      cancelAnimationFrame(pending.current);
+    };
+  }, [visible]);
+  const over = hover ?? keyboard;
+  const local = engine !== "unity";
   const canTry =
     !compact &&
     !portable &&
     location.protocol !== "file:" &&
     new URLSearchParams(location.search).get("unity") === "1";
   useEffect(() => {
-    if (!visible || !canvas.current || engine === "unity" || canvasFailed)
+    if (!local) {
+      clear();
+      lookup.current = null;
       return;
+    }
+    if (!size || !canvas.current || canvasFailed) return;
     try {
-      lookup.current = paint(canvas.current, angle, id);
+      lookup.current = paint(canvas.current, angle);
     } catch {
       // Some browsers refuse canvas allocation or pixel access under memory pressure.
       lookup.current = null;
     }
     if (!lookup.current) setCanvasFailed(true);
-  }, [visible, angle, id, engine, canvasFailed]);
+    clear();
+  }, [size, angle, local, canvasFailed]);
+  useEffect(() => {
+    if (!local || canvasFailed || !size) return;
+    try {
+      lookup.current?.draw(id, over);
+    } catch {
+      setCanvasFailed(true);
+    }
+  }, [size, angle, local, canvasFailed, id, over]);
+  useEffect(() => {
+    if (!hover || !tip.current || !view.current) return;
+    const el = tip.current;
+    el.style.left =
+      Math.max(
+        4,
+        Math.min(el.offsetLeft, view.current.clientWidth - el.offsetWidth - 4),
+      ) + "px";
+    el.style.top =
+      Math.max(
+        3,
+        Math.min(el.offsetTop, view.current.clientHeight - el.offsetHeight - 3),
+      ) + "px";
+  }, [hover, lang, size]);
+
   useEffect(() => {
     if (!canTry) return;
     let valid = true;
@@ -154,12 +318,19 @@ export default function Room({
         ev.source !== frame.current.contentWindow
       )
         return;
-      if (isApplianceMessage(ev.data)) pick(ev.data.id);
-      if (ev.data?.type === "ek:ready") {
+      if (isApplianceMessage(ev.data)) {
+        dismiss();
+        pick(ev.data.id);
+      }
+      if (isHoverMessage(ev.data)) {
+        setHover(ev.data.id);
+        if (ev.data.id) dismiss();
+      }
+      if (ev.data?.type === "ek:ready" && Object.keys(ev.data).length === 1) {
         clearTimeout(timer);
         mode("unity");
       }
-      if (ev.data?.type === "ek:error") {
+      if (ev.data?.type === "ek:error" && Object.keys(ev.data).length === 1) {
         clearTimeout(timer);
         mode("failed");
       }
@@ -173,12 +344,44 @@ export default function Room({
     };
   }, [canTry, pick]);
   useEffect(() => {
-    if (engine === "unity")
+    if (engine !== "unity") return;
+    const send = () =>
       frame.current?.contentWindow?.postMessage(
-        { type: "ek:state", id, angle, lang },
+        {
+          type: "ek:state",
+          version: 1,
+          id,
+          angle,
+          lang,
+          keyboard,
+          theme:
+            document.documentElement.dataset.theme === "dark"
+              ? "dark"
+              : "light",
+        },
         location.origin,
       );
-  }, [engine, id, angle, lang]);
+
+    send();
+    const observer = new MutationObserver(send);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    const child = frame.current?.contentDocument?.defaultView;
+    const track = (e: PointerEvent) => {
+      if (!frame.current) return;
+      const r = frame.current.getBoundingClientRect();
+      move(r.left + e.clientX, r.top + e.clientY, true);
+    };
+    child?.addEventListener("pointermove", track);
+    return () => {
+      observer.disconnect();
+      child?.removeEventListener("pointermove", track);
+    };
+  }, [engine, id, angle, lang, keyboard]);
+  const item = appliances.find((a) => a.id === hover);
+
   const label = id ? device(id) : t("Ihre Wohnung", "Your apartment");
   return (
     <div className="ekRoom">
@@ -191,8 +394,25 @@ export default function Room({
       >
         <canvas
           ref={canvas}
-          width="1200"
-          height="700"
+          width={size || 12}
+          height={size ? Math.round((size * 7) / 12) : 7}
+          style={{ cursor: hover ? "pointer" : "default" }}
+          onPointerLeave={clear}
+          onPointerCancel={clear}
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse" && e.pointerType !== "pen") {
+              clear();
+              return;
+            }
+            const { clientX, clientY } = e;
+            cancelAnimationFrame(pending.current);
+            pending.current = requestAnimationFrame(() =>
+              move(clientX, clientY),
+            );
+          }}
+          onPointerDown={(e) => {
+            if (e.pointerType === "touch") clear();
+          }}
           aria-label={
             compact
               ? label
@@ -207,14 +427,21 @@ export default function Room({
                 )
           }
           onClick={(e) => {
-            const target = lookup.current?.(e.clientX, e.clientY);
-            const match = appliances.find((a) => a.id === target);
-            if (match) {
+            const target = lookup.current?.at(e.clientX, e.clientY);
+            if (target) {
               dismiss();
-              pick(match.id);
+              pick(target);
             }
           }}
         />
+        <span ref={tip} role="tooltip" className="roomTip" hidden={!item}>
+          {item && (
+            <>
+              {device(item.id)} · {decimal(item.kwhPerUse * uses[item.id])} kWh{" "}
+              {t("/ Woche", "/ week")}
+            </>
+          )}
+        </span>
         {hint && !compact && (
           <span className="roomHint">
             {t("Gerät anklicken", "Click an appliance")}

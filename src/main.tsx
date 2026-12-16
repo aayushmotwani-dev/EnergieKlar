@@ -801,6 +801,8 @@ function Lab({
 }) {
   const { t, en, money, decimal, amount, balance, device, unit } = useLocale();
 
+  const [focus, setFocus] = useState<ApplianceId | null>(null),
+    [over, setOver] = useState<ApplianceId | null>(null);
   const [id, pick] = useState<ApplianceId>(initial),
     [draft, update] = useState(uses);
   const a = appliances.find((a) => a.id === id)!,
@@ -814,7 +816,14 @@ function Lab({
     <div className="layout">
       <section className="card">
         <h2>{t("Geräte im Haushalt", "Household appliances")}</h2>
-        <Room id={id} pick={pick} hint={hint} dismiss={dismiss} />
+        <Room
+          uses={draft}
+          keyboard={over ?? focus}
+          id={id}
+          pick={pick}
+          hint={hint}
+          dismiss={dismiss}
+        />
         <div className="devices">
           {appliances.map((item) => {
             const Icon = deviceIcons[item.id];
@@ -822,6 +831,17 @@ function Lab({
               <button
                 key={item.id}
                 aria-pressed={id === item.id}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible"))
+                    setFocus(item.id);
+                }}
+                onBlur={() => setFocus(null)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse" || e.pointerType === "pen")
+                    setOver(item.id);
+                }}
+                onPointerDown={() => setFocus(null)}
+                onPointerLeave={() => setOver(null)}
                 onClick={() => {
                   dismiss();
                   pick(item.id);
@@ -1103,6 +1123,7 @@ function App() {
               <h2>{t("Ihre Wohnung", "Your apartment")}</h2>
               <Room
                 compact
+                uses={uses}
                 id={null}
                 pick={(id) => go(4, id)}
                 hint={hint}

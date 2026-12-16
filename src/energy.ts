@@ -152,14 +152,24 @@ export function parseEuro(s: string) {
   if (!/^\d{1,8}([.,]\d{1,2})?$/.test(s.trim())) return null;
   return Math.round(Number(s.replace(",", ".")) * 100);
 }
+function message(value: unknown, type: string, nullable: boolean) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    Object.keys(v).length === 3 &&
+    ["version", "type", "id"].every((key) => Object.hasOwn(v, key)) &&
+    v.version === 1 &&
+    v.type === type &&
+    ((nullable && v.id === null) || appliances.some((a) => a.id === v.id))
+  );
+}
 export function isApplianceMessage(
   value: unknown,
 ): value is { version: 1; type: "appliance:selected"; id: ApplianceId } {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Record<string, unknown>;
-  return (
-    v.version === 1 &&
-    v.type === "appliance:selected" &&
-    appliances.some((a) => a.id === v.id)
-  );
+  return message(value, "appliance:selected", false);
+}
+export function isHoverMessage(
+  value: unknown,
+): value is { version: 1; type: "appliance:hovered"; id: ApplianceId | null } {
+  return message(value, "appliance:hovered", true);
 }

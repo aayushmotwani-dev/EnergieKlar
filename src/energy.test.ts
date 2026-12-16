@@ -6,6 +6,7 @@ import {
   annualEnergy,
   meterError,
   isApplianceMessage,
+  isHoverMessage,
 } from "./energy";
 describe("billing", () => {
   it("reconciles forecast", () => {
@@ -61,4 +62,24 @@ describe("meter and bridge", () => {
       }),
     ).toBe(false);
   });
+});
+
+it("accepts only versioned appliance hover changes or an explicit clear", () => {
+  const valid = { version: 1, type: "appliance:hovered", id: "light" };
+  for (const id of ["light", "dryer", "washer", "tv", null])
+    expect(isHoverMessage({ ...valid, id })).toBe(true);
+  for (const bad of [
+    null,
+    [],
+    Object.create(valid),
+    { ...valid, x: 0 },
+    { ...valid, id: "room" },
+    { ...valid, id: undefined },
+    { ...valid, version: "1" },
+    { ...valid, type: "appliance:selected" },
+  ])
+    expect(isHoverMessage(bad)).toBe(false);
+  expect(
+    isApplianceMessage({ ...valid, type: "appliance:selected", id: null }),
+  ).toBe(false);
 });

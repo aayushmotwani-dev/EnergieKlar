@@ -10,13 +10,15 @@ for (const width of [1440, 390, 320])
     await page.getByRole("navigation").getByText("Energie-Labor").click();
     const canvas = page.locator(".roomView canvas");
     await expect(canvas).toBeVisible();
-    await page.waitForFunction(
-      () =>
-        !!document
-          .querySelector("canvas")
-          ?.getContext("2d")
-          ?.getImageData(600, 350, 1, 1).data[3],
-    );
+    await page.waitForFunction(() => {
+      const c = document.querySelector("canvas");
+      return (
+        c &&
+        c.width > 12 &&
+        c.getContext("2d")?.getImageData(c.width / 2, c.height / 2, 1, 1)
+          .data[3]
+      );
+    });
     await page
       .locator(".ekRoom")
       .screenshot({ path: "test-results/room-" + width + ".png" });
@@ -85,4 +87,42 @@ test("first-use hint and fallback controls", async ({ page }) => {
   await expect(page.locator(".roomHint")).toBeVisible();
   await page.locator(".devices button").nth(1).press("Enter");
   await expect(page.locator(".roomHint")).toHaveCount(0);
+});
+
+test("hover reuses the rendered room and touch clears pointer feedback", async ({
+  page,
+}) => {
+  await page.goto(pathToFileURL(resolve("dist/EnergieKlar.html")).href);
+  await page.locator(".apartment button").click();
+  const canvas = page.locator(".roomView canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width))
+    .toBeGreaterThan(12);
+  const box = await canvas.boundingBox();
+  if (!box) throw Error("No canvas");
+  const point = { x: box.width * 0.37, y: box.height * 0.54 };
+  const tip = page.getByRole("tooltip");
+  await canvas.hover({ position: point });
+  await expect(tip).toContainText("Waschmaschine · 2,6 kWh / Woche");
+  await expect(canvas).toHaveCSS("cursor", "pointer");
+  await page
+    .getByRole("button", { name: "English", exact: true })
+    .press("Enter");
+  await expect(tip).toContainText("Washing machine · 2.6 kWh / week");
+  await canvas.dispatchEvent("pointerdown", { pointerType: "touch" });
+  await expect(tip).toBeHidden();
+  await canvas.hover({ position: { x: 16, y: 16 } });
+  await expect(canvas).toHaveCSS("cursor", "default");
+  await canvas.hover({ position: point });
+  await page.mouse.move(0, 0);
+  await expect(tip).toBeHidden();
+  const image = () =>
+    canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const before = await image();
+  await page.locator(".devices button").nth(1).press("Tab");
+  await expect.poll(async () => (await image()) !== before).toBe(true);
+  await expect(page.locator(".devices [aria-pressed=true]")).toHaveText(
+    "Dryer",
+  );
 });

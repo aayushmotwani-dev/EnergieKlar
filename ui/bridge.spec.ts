@@ -26,11 +26,14 @@ test("generated host relays selections and rejects unrelated messages", async ({
  async function createUnityInstance(canvas,config){
    if(config.codeUrl!=="./Build/Room.wasm")throw Error("Wrong WASM file")
    canvas.addEventListener("click",()=>LibraryManager.library.EKChoose("washer"))
+   LibraryManager.library.EKHover("")
+   canvas.addEventListener("pointermove",()=>LibraryManager.library.EKHover("tv"))
    let device=""
    return {SendMessage(name,method,value){
      if(name!=="EnergyRoom")throw Error("Wrong scene object")
      if(method==="SelectDevice")device=value
      else if(method==="SetAngle")document.body.dataset.state=device+"-"+value
+     else if(["SetTheme","SetKeyboard","SetPointer"].includes(method)) document.body.setAttribute("data-"+method.toLowerCase(),value)
      else throw Error("Unexpected message")
    }}
  }`,
@@ -59,6 +62,30 @@ test("generated host relays selections and rejects unrelated messages", async ({
   await expect(page.locator("iframe")).toBeVisible();
   const room = page.frameLocator("iframe");
   await expect(room.locator("body")).toHaveAttribute("data-state", "dryer-19");
+  await expect(room.locator("body")).toHaveAttribute("data-settheme", "light");
+  await room.locator("canvas").hover();
+  await expect(page.getByRole("tooltip")).toContainText("Fernseher");
+  await page.mouse.move(1, 1);
+  await expect(page.getByRole("tooltip")).toBeHidden();
+  await page.evaluate(() =>
+    window.postMessage(
+      { version: 1, type: "appliance:hovered", id: "washer" },
+      location.origin,
+    ),
+  );
+  await room
+    .locator("body")
+    .evaluate(() =>
+      parent.postMessage(
+        { version: 1, type: "appliance:hovered", id: "invalid" },
+        location.origin,
+      ),
+    );
+  await page.locator(".themeSwitch").click();
+  await expect(room.locator("body")).toHaveAttribute("data-settheme", "dark");
+  await expect(page.getByRole("tooltip")).toBeHidden();
+  await page.locator(".devices button").nth(2).hover();
+  await expect(room.locator("body")).toHaveAttribute("data-setkeyboard", "tv");
   await page.getByLabel("Trockengänge verringern").click();
   await page.evaluate(() =>
     window.postMessage(
@@ -84,7 +111,9 @@ test("generated host relays selections and rejects unrelated messages", async ({
   await expect(room.locator("body")).toHaveAttribute("data-state", "washer-33");
   await room.locator("canvas").dispatchEvent("webglcontextlost");
   await expect(page.locator("iframe")).toHaveCount(0);
-  await expect(page.locator(".roomControls strong")).toHaveText("Waschmaschine");
+  await expect(page.locator(".roomControls strong")).toHaveText(
+    "Waschmaschine",
+  );
   await expect(page.getByLabel("Blickwinkel")).toHaveValue("33");
   await page.getByText("In Prognose übernehmen").click();
   await expect(page.locator(".heroSum")).toContainText("92,44");
