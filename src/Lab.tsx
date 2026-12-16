@@ -137,8 +137,8 @@ export function Lab({
         <p className="tip">
           {diff === 0
             ? t(
-                "Ändern Sie die Nutzung, um den Unterschied zu sehen.",
-                "Adjust your usage to see the difference.",
+                "Noch keine Änderung. Stellen Sie oben eine andere Nutzung ein.",
+                "No change yet. Set a different usage above.",
               )
             : en
               ? Math.abs(diff) * weeks +
@@ -189,14 +189,14 @@ export function Lab({
         />
         <p>
           {t(
-            `Vergleich mit der ursprünglichen Nutzung bei ${rate}. Die Geräteleistung ist angenommen, der Grundpreis bleibt gleich.`,
-            `Compared with your original usage at ${rate}. Appliance ratings are estimates. The fixed charge stays the same.`,
+            `Verglichen wird mit der bisherigen Nutzung bei ${rate}. Der Verbrauch der Geräte ist geschätzt, der Grundpreis bleibt gleich.`,
+            `Compared with your original usage at ${rate}. The appliance consumption is an estimate, and the fixed charge stays the same.`,
           )}
         </p>
         <p>
           {t(
-            `Nur der Unterschied für ${weeks} Wochen fließt in die Prognose ein. Ihre Auswahl ersetzt frühere Experimente.`,
-            `Only the change over the remaining ${weeks} weeks affects your forecast. Applying this scenario replaces your previous one.`,
+            `Die Prognose berücksichtigt den Unterschied für die restlichen ${weeks} Wochen des Jahres. Eine früher übernommene Auswahl wird dabei überschrieben.`,
+            `The forecast includes the change for the remaining ${weeks} weeks of the year. Applying it overwrites any selection you applied before.`,
           )}
         </p>
         <Primary

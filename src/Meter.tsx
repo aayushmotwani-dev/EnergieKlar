@@ -29,8 +29,8 @@ export function Meter({
         <h2>{t("Stromzähler EK-001", "Electricity meter EK-001")}</h2>
         <p>
           {t(
-            "Korrigieren Sie den Beispielwert für den 31. August. Die Prognose übernimmt den neuen Augustverbrauch. Die Schätzung für September bis Dezember bleibt gleich.",
-            "Correct the sample reading for 31 August. The forecast will use your updated August consumption. The estimate for September to December stays the same.",
+            "Hier können Sie den Zählerstand vom 31. August korrigieren. Die Prognose rechnet dann mit dem neuen Verbrauch im August. Die Schätzung für September bis Dezember bleibt gleich.",
+            "You can correct the reading for 31 August here. The forecast then uses the new August consumption. The estimate for September to December stays the same.",
           )}
         </p>
         <Rows
@@ -128,14 +128,14 @@ export function Meter({
         </div>
         <p>
           {t(
-            "Für diesen digitalen Beispielzähler zeigt 1.8.0 den gesamten Strombezug. Die führende Null können Sie mit eingeben.",
+            "Bei diesem digitalen Zähler steht 1.8.0 für den gesamten Strombezug. Die Null am Anfang können Sie mit eingeben.",
             "On this sample digital meter, 1.8.0 shows the total electricity drawn from the grid. You can include the leading zero.",
           )}
         </p>
         <p>
           {t(
-            "Zählernummer und Zählerstand sind zwei verschiedene Angaben. Diese Demo berücksichtigt nur einen Bezugszähler ohne Tarifwechsel oder Einspeisung.",
-            "The meter number identifies your meter. The reading measures consumption. This demo assumes one meter, a single rate and no electricity fed back into the grid.",
+            "Bitte nicht die Zählernummer eingeben, sie steht ebenfalls auf dem Gerät. Die Demo rechnet mit einem Zähler und einem Tarif, ohne Einspeisung.",
+            "Please do not enter the meter number, which is also printed on the device. The demo assumes one meter and one rate, with no electricity fed back into the grid.",
           )}
         </p>
         <button

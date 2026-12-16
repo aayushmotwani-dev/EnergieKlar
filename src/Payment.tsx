@@ -59,8 +59,8 @@ export function Payment({
         <h2>{t("Monatlicher Abschlag", "Monthly payment")}</h2>
         <p>
           {t(
-            "Noch vier Zahlungen von September bis Dezember 2026. Probieren Sie aus, welcher Betrag zu Ihrem Budget passt.",
-            "Four payments remain from September to December 2026. Try an amount that fits your budget.",
+            "Von September bis Dezember 2026 stehen noch vier Zahlungen aus. Hier können Sie einen anderen Betrag eintragen.",
+            "Four payments are left from September to December 2026. You can enter a different amount here.",
           )}
         </p>
         <Counter
@@ -146,10 +146,10 @@ export function Payment({
           {t(
             "Ihre geschätzten Jahreskosten bleiben bei " +
               money(f.totalCents) +
-              ". Der Abschlag verteilt die Kosten auf das Jahr.",
+              ". Der Abschlag legt nur fest, wie viel Sie davon im Voraus zahlen.",
             "Your estimated annual cost stays at " +
               money(f.totalCents) +
-              ". Monthly payments spread the cost over the year.",
+              ". The monthly payment only sets how much of it you pay in advance.",
           )}
         </p>
       </section>

@@ -43,7 +43,7 @@ test("language changes keep the selected month, view and open billing terms", as
   await expect(page.locator("dl")).toContainText("€36.00");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page).toHaveTitle(/Understand your electricity bill/);
+  await expect(page).toHaveTitle(/Electricity forecast 2026/);
   await page.getByLabel("Demo help").click();
   await page.getByRole("dialog").getByText("Open Energy Lab").click();
   await expect(page.locator("h1")).toHaveText("Energy Lab");

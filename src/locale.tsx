@@ -98,7 +98,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
     document.title =
       "EnergieKlar · " +
-      locale.t("Strom verstehen", "Understand your electricity bill");
+      locale.t("Stromprognose 2026", "Electricity forecast 2026");
     try {
       localStorage.setItem(preference, lang);
     } catch {

@@ -264,7 +264,7 @@ function App() {
         <div className="between">
           <h2 id="modalHeading">
             {modal === "math"
-              ? t("So entsteht die Prognose", "How the forecast works")
+              ? t("Berechnung der Prognose", "How the forecast is calculated")
               : modal === "help"
                 ? t("Hilfe zur Demo", "Demo help")
                 : t("Ihre Demo", "Your demo")}
@@ -281,8 +281,8 @@ function App() {
           <>
             <p>
               {t(
-                `Ein Bruttopreis über das ganze Kalenderjahr. Der Januar startet bei ${decimal(meterStart)} kWh.`,
-                `One rate, including tax, applies for the whole year. The meter started January at ${decimal(meterStart)} kWh.`,
+                `Die Berechnung nutzt das ganze Jahr über denselben Bruttopreis. Anfang Januar stand der Zähler bei ${decimal(meterStart)} kWh.`,
+                `The calculation uses the same rate, including tax, for the whole year. The meter stood at ${decimal(meterStart)} kWh at the start of January.`,
               )}
             </p>
             <Rows
@@ -309,8 +309,8 @@ function App() {
             />
             <p>
               {t(
-                `Für die letzten vier Monate sind ${decimal(future)} kWh angenommen. Das Energie-Labor ändert nur diesen Anteil. Monatswerte sind gerundet.`,
-                `The forecast assumes ${decimal(future)} kWh for the final four months. The Energy Lab changes only this estimate. Monthly values are rounded.`,
+                `Für die letzten vier Monate werden ${decimal(future)} kWh geschätzt. Änderungen im Energie-Labor wirken sich nur auf diesen Teil aus. Die Monatswerte sind gerundet.`,
+                `The last four months are estimated at ${decimal(future)} kWh. Changes in the Energy Lab only affect this part. Monthly values are rounded.`,
               )}
             </p>
           </>
@@ -318,14 +318,14 @@ function App() {
           <>
             <p>
               {t(
-                "Die Übersicht zeigt, ob Ihre Vorauszahlungen für 2026 voraussichtlich ausreichen. Ändern Sie den Abschlag oder testen Sie den Verbrauch Ihrer Geräte.",
-                "The overview shows whether your payments are likely to cover your electricity costs in 2026. Try a new monthly payment or adjust how often you use your appliances.",
+                "Die Übersicht zeigt, ob Ihre Abschläge für 2026 voraussichtlich reichen. Unter „Abschlag“ können Sie den Betrag ändern, im Energie-Labor die Nutzung Ihrer Geräte.",
+                "The overview shows whether your payments will probably cover your electricity costs in 2026. You can change the amount under Payments and your appliance use in the Energy Lab.",
               )}
             </p>
             <p>
               {t(
-                "Die Rechnung von 2025 dient als Vergleich. Im Bereich Zählerstand können Sie die Augustablesung korrigieren.",
-                "Use the 2025 bill for comparison. Open Meter to correct the August reading.",
+                "Zum Vergleich gibt es die Rechnung von 2025. Den Zählerstand für August können Sie unter „Zählerstand“ korrigieren.",
+                "The 2025 bill is there for comparison. You can correct the August reading under Meter.",
               )}
             </p>
             <Primary
@@ -341,8 +341,8 @@ function App() {
           <>
             <p>
               {t(
-                "Dieses unabhängige Beispiel verwendet fiktive Stromdaten. Es sendet keine Zählerstände oder Zahlungen. Beim Neuladen werden alle Werte zurückgesetzt.",
-                "This independent demo uses fictional electricity data. It sends no meter readings or payments. Reloading resets all scenario values.",
+                "Die Stromdaten in dieser Demo sind erfunden. Ihre Eingaben bleiben im Browser und sind nach dem Neuladen wieder weg.",
+                "The electricity data in this demo is made up. What you enter stays in your browser and is gone after a reload.",
               )}
             </p>
             <p>

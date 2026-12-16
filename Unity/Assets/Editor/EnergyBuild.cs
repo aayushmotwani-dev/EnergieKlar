@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
@@ -10,21 +9,11 @@ public static class EnergyBuild
     const string ScenePath="Assets/Wohnung.unity";
     [MenuItem("EnergieKlar/Open apartment")]
     public static void Open(){
-        if(File.Exists(ScenePath)){
-            if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
+        if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             EditorSceneManager.OpenScene(ScenePath);
-            return;
-        }
-        EnergyRoom.Read();
-        if(!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        new GameObject("EnergyRoom").AddComponent<EnergyRoom>();
-        if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException(ScenePath);
     }
     [MenuItem("EnergieKlar/Build WebGL")]
     public static void Build(){
-        if(!File.Exists(ScenePath)) Open();
-        if(!File.Exists(ScenePath))throw new InvalidOperationException("Missing scene");
         EnergyRoom.Read();
         PlayerSettings.productName="EnergieKlar";
         PlayerSettings.companyName="EnergieKlar";

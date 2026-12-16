@@ -21,7 +21,7 @@ for (const width of [1440, 390, 320])
     });
     await page
       .locator(".ekRoom")
-      .screenshot({ path:test.info().outputPath("room-" + width + ".png") });
+      .screenshot({ path: test.info().outputPath("room-" + width + ".png") });
     if (width === 1440)
       await page.screenshot({
         path: test.info().outputPath("apartment.png"),
@@ -54,12 +54,6 @@ for (const width of [1440, 390, 320])
 
 for (const width of [320, 390, 768, 1024, 1440])
   test("overview opens the chosen appliance at " + width, async ({ page }) => {
-    if (width === 320)
-      await page.addInitScript(() =>
-        Object.defineProperty(window, "IntersectionObserver", {
-          value: undefined,
-        }),
-      );
     await page.setViewportSize({ width, height: 800 });
     await page.goto(pathToFileURL(resolve("dist/EnergieKlar.html")).href);
     const c = page.locator(".apartment canvas");

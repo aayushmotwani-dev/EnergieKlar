@@ -4,50 +4,48 @@
 
 [![Tests](https://github.com/aayushmotwani-dev/EnergieKlar/actions/workflows/test.yml/badge.svg)](https://github.com/aayushmotwani-dev/EnergieKlar/actions/workflows/test.yml)
 
-**Was ändert sich an meiner Stromrechnung, wenn ich mehr vorauszahle oder weniger verbrauche?** EnergieKlar beantwortet beides am Beispiel eines Haushalts. Die Web-App verbindet eine Jahresprognose mit einer 3D-Wohnung, in der man Geräte anklickt und ihre Kosten sieht.
+EnergieKlar ist eine Web-App zur Stromrechnung eines Beispielhaushalts. Sie zeigt, wie hoch die Nachzahlung am Jahresende voraussichtlich ausfällt und was sich ändert, wenn der Haushalt mehr vorauszahlt oder weniger Strom verbraucht. Die Geräte kann man in einer 3D-Wohnung anklicken.
 
-### [▶ Live-Demo öffnen](https://aayushmotwani-dev.github.io/EnergieKlar/)
+**[Live-Demo öffnen](https://aayushmotwani-dev.github.io/EnergieKlar/)** (Deutsch und Englisch, ohne Anmeldung)
 
-Ohne Anmeldung und ohne Installation, auf Deutsch und Englisch. Alle Daten sind erfunden.
-
-Lieber offline? [EnergieKlar.html herunterladen](https://github.com/aayushmotwani-dev/EnergieKlar/releases/latest/download/EnergieKlar.html) und im Browser öffnen. Die ganze App steckt in dieser einen Datei mit rund 0,5 MB.
+Die App gibt es auch als [einzelne HTML-Datei](https://github.com/aayushmotwani-dev/EnergieKlar/releases/latest/download/EnergieKlar.html) mit rund 0,5 MB, die ohne Internet läuft. Alle Daten sind erfunden.
 
 ![Die Maus zeigt auf Geräte in der Wohnung und wählt sie per Klick aus](docs/bedienung.gif)
 
-## Das Wichtigste in Kürze
+## Funktionen
 
-- **Verständliche Prognose:** Jahreskosten, gezahlte Abschläge und Nachzahlung stehen auf einen Blick nebeneinander.
-- **3D-Wohnung in zwei Techniken:** Eine schnelle Ansicht ohne 3D-Bibliothek ist sofort da. Auf Wunsch lädt die Live-Demo dieselbe Wohnung mit Unity WebGL.
-- **Für alle bedienbar:** Tastatur, Screenreader-Texte, heller und dunkler Modus, hoher Kontrast, reduzierte Bewegung und Druckansicht.
-- **Läuft auch, wenn etwas fehlt:** Fällt Unity oder die 3D-Grafik aus, bleiben alle Funktionen über Knöpfe nutzbar.
-- **Automatisch geprüft:** 31 Unit-Tests und 64 Browsertests in fünf Browserprofilen bei jedem Push, darunter Zufallstests mit wilden Klicks und Eingaben.
+- Prognose für 2026 mit Jahreskosten, gezahlten Abschlägen und Nachzahlung oder Guthaben
+- Abschlag, Zählerstand und Gerätenutzung ändern und das Ergebnis vergleichen
+- 3D-Wohnung, die ohne 3D-Bibliothek im Browser gezeichnet wird. In der Live-Demo lässt sich dieselbe Wohnung auch mit Unity WebGL laden.
+- Bedienung mit Tastatur und Screenreader, dunkler Modus und Druckansicht
+- Wenn die 3D-Grafik oder Unity nicht läuft, wählt man die Geräte über die Knöpfe darunter.
 
-**Technik:** React 19 · TypeScript · Vite · Unity 6 (C#, WebGL) · Vitest · Playwright · GitHub Actions
+Die App ist mit React 19, TypeScript und Vite gebaut, die zweite 3D-Ansicht mit Unity 6 und C#. Bei jedem Push laufen 31 Unit-Tests (Vitest) und 64 Browsertests (Playwright) in fünf Browserprofilen.
 
 ![Stromübersicht mit 104 Euro erwarteter Nachzahlung und monatlichen Verbrauchswerten](docs/uebersicht.png)
 
-Weitere Bilder: [dunkler Modus](docs/nacht.png) · [Energie-Labor](docs/wohnung.png)
+Weitere Bilder: [dunkler Modus](docs/nacht.png) und [Energie-Labor](docs/wohnung.png)
 
-## In einer Minute ausprobieren
+## Beispiele
 
-Vor jedem Beispiel **Demo → Ausgangswerte wiederherstellen** wählen.
+Vor jedem Beispiel unter **Demo** die Ausgangswerte wiederherstellen.
 
-| Experiment | So geht es | Jahreskosten | Nachzahlung |
+| Änderung | Eingabe | Jahreskosten | Nachzahlung |
 | --- | --- | ---: | ---: |
-| Ausgangslage | Übersicht öffnen | 944,00 € | 104,00 € |
-| Mehr vorauszahlen | Unter **Abschlag** 96 € übernehmen | 944,00 € | 0,00 € |
-| Weniger verbrauchen | Im **Energie-Labor** den Trockner von drei auf zwei Durchgänge pro Woche stellen und in die Prognose übernehmen | 932,44 € | 92,44 € |
-| Zählerstand korrigieren | Unter **Zählerstand** 014100 eintragen und die Prognose aktualisieren | 970,86 € | 130,86 € |
+| keine | Übersicht öffnen | 944,00 € | 104,00 € |
+| höherer Abschlag | Unter **Abschlag** 96 € übernehmen | 944,00 € | 0,00 € |
+| weniger Verbrauch | Im **Energie-Labor** den Trockner von drei auf zwei Durchgänge pro Woche stellen und in die Prognose übernehmen | 932,44 € | 92,44 € |
+| anderer Zählerstand | Unter **Zählerstand** 014100 eintragen und die Prognose aktualisieren | 970,86 € | 130,86 € |
 
-Das Ergebnis zeigt den Unterschied: Ein höherer Abschlag verteilt nur die Zahlung. Wirklich sparen lässt sich nur beim Verbrauch.
+Mit einem höheren Abschlag zahlt der Haushalt nur früher. Die Jahreskosten sinken erst, wenn er weniger verbraucht.
 
-## Wie die Prognose rechnet
+## Berechnung
 
-- **Jahreskosten:** 2.400 kWh × 0,34 €/kWh + 128 € Grundpreis = 944 €.
-- **Nachzahlung:** 560 € sind gezahlt, vier Abschläge à 70 € kommen noch. Es fehlen 104 €.
-- **Geräte:** Ein Trockengang weniger pro Woche spart 2 kWh × 17 Wochen = 34 kWh, also 11,56 € bis Jahresende.
-- **Grenzen der Eingabe:** Der Abschlag geht von 0 € bis 1.000 €. Ein Zählerstand unter dem Juli-Wert von 13.835 kWh wird abgelehnt. Mehr als 5.000 kWh Verbrauch in einem Monat muss man bestätigen.
-- **Vereinfachungen:** ein Zähler und ein fester Tarif. Einspeisung, Zählerwechsel und zeitabhängige Preise sind nicht enthalten.
+- Die Jahreskosten sind 2.400 kWh × 0,34 €/kWh + 128 € Grundpreis = 944 €.
+- Bis August sind 560 € gezahlt, danach folgen vier Abschläge zu je 70 €. Es fehlen also 104 €.
+- Ein Trockengang weniger pro Woche spart bis Jahresende 2 kWh × 17 Wochen = 34 kWh. Das sind 11,56 €.
+- Der Abschlag kann zwischen 0 € und 1.000 € liegen. Ein Zählerstand unter dem Juli-Wert von 13.835 kWh wird abgelehnt, und mehr als 5.000 kWh in einem Monat muss man bestätigen.
+- Gerechnet wird mit einem Zähler und einem festen Tarif. Einspeisung, Zählerwechsel und zeitabhängige Preise kommen nicht vor.
 
 ## Aufbau
 
@@ -79,7 +77,7 @@ npm run test:ui
 
 Der Build prüft die Typen, führt die Unit-Tests aus und erstellt `dist/EnergieKlar.html`. Die Browsertests laufen in Chromium, Firefox, WebKit und den simulierten Geräten iPhone 13 und Pixel 5, bei Breiten von 320 bis 1.440 Pixeln. [GitHub Actions](.github/workflows/test.yml) führt beides bei jedem Push auf `main` aus und speichert die Screenshots.
 
-Der [Zufallstest](ui/monkey.spec.ts) klickt, tippt und zieht ohne Plan. Danach vergleicht er alle Beträge mit den Formeln. `EK_STEPS` bestimmt die Zahl der Aktionen pro Lauf, `EK_SEED` den Startwert.
+Der [Zufallstest](ui/monkey.spec.ts) klickt und tippt zufällig in der App und rechnet danach alle Beträge nach. `EK_STEPS` bestimmt die Zahl der Aktionen pro Lauf, `EK_SEED` den Startwert.
 
 Mit `EK_BROWSER=chrome` oder `EK_BROWSER=msedge` nutzt das Chromium-Profil den installierten Browser. `EK_INTER_FILE` gibt für die Schriftprüfung eine lokale Inter-TTF an.
 
@@ -131,7 +129,7 @@ node -e "require('node:fs').copyFileSync('Unity/Assets/Resources/Room.json','src
 
 ## Weitere Dateien
 
-- [Studienleitfaden](research/Studienleitfaden.html): leere Vorlage für Nutzertests. Es gibt noch keine Ergebnisse mit Teilnehmenden.
+- [Studienleitfaden](research/Studienleitfaden.html): Vorlage für Nutzertests. Bisher hat noch kein Test stattgefunden.
 - [NOTICE.txt](NOTICE.txt): Lizenzen der verwendeten Bibliotheken und Icons.
 
-Portfolio-Projekt von [Aayush Motwani](https://aayushmotwani.vercel.app/) mit fiktiven Daten.
+Ein Projekt von [Aayush Motwani](https://aayushmotwani.vercel.app/).

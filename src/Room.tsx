@@ -205,18 +205,15 @@ export default function Room({
         second = requestAnimationFrame(() => reveal(true));
       });
     };
-    let observer: IntersectionObserver | undefined;
-    if (typeof IntersectionObserver === "function") {
-      observer = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          observer?.disconnect();
-          schedule();
-        }
-      });
-      observer.observe(view.current);
-    } else schedule();
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        observer.disconnect();
+        schedule();
+      }
+    });
+    observer.observe(view.current);
     return () => {
-      observer?.disconnect();
+      observer.disconnect();
       cancelAnimationFrame(first);
       cancelAnimationFrame(second);
     };
@@ -231,22 +228,18 @@ export default function Room({
     pending.current = 0;
     setHover(null);
   }
-  function move(x: number, y: number, unity = false) {
-    if (!view.current) return;
-    const r = view.current.getBoundingClientRect();
-    if (tip.current) {
-      tip.current.style.left =
-        Math.max(
-          4,
-          Math.min(x - r.left + 12, r.width - tip.current.offsetWidth - 4),
-        ) + "px";
-      tip.current.style.top =
-        Math.max(
-          3,
-          Math.min(y - r.top + 12, r.height - tip.current.offsetHeight - 3),
-        ) + "px";
-    }
-    if (!unity) setHover(lookup.current?.at(x, y) ?? null);
+  // Keeps the label inside the room.
+  function place(x: number, y: number) {
+    const el = tip.current!,
+      room = view.current!;
+    const right = room.clientWidth - el.offsetWidth - 4,
+      bottom = room.clientHeight - el.offsetHeight - 3;
+    el.style.left = Math.max(4, Math.min(x, right)) + "px";
+    el.style.top = Math.max(3, Math.min(y, bottom)) + "px";
+  }
+  function move(x: number, y: number) {
+    const r = view.current!.getBoundingClientRect();
+    place(x - r.left + 12, y - r.top + 12);
   }
   useEffect(() => {
     const el = view.current;
@@ -264,12 +257,11 @@ export default function Room({
         ),
       );
     fit();
-    const ro =
-      typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
-    ro?.observe(el);
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
     window.addEventListener("resize", fit);
     return () => {
-      ro?.disconnect();
+      observer.disconnect();
       window.removeEventListener("resize", fit);
       cancelAnimationFrame(pending.current);
     };
@@ -313,18 +305,7 @@ export default function Room({
     }
   }, [size, angle, local, canvasFailed, id, over]);
   useEffect(() => {
-    if (!hover || !tip.current || !view.current) return;
-    const el = tip.current;
-    el.style.left =
-      Math.max(
-        4,
-        Math.min(el.offsetLeft, view.current.clientWidth - el.offsetWidth - 4),
-      ) + "px";
-    el.style.top =
-      Math.max(
-        3,
-        Math.min(el.offsetTop, view.current.clientHeight - el.offsetHeight - 3),
-      ) + "px";
+    if (hover) place(tip.current!.offsetLeft, tip.current!.offsetTop);
   }, [hover, lang, size]);
 
   useEffect(() => {
@@ -387,7 +368,7 @@ export default function Room({
     const track = (e: PointerEvent) => {
       if (!frame.current) return;
       const r = frame.current.getBoundingClientRect();
-      move(r.left + e.clientX, r.top + e.clientY, true);
+      move(r.left + e.clientX, r.top + e.clientY);
     };
     child?.addEventListener("pointermove", track);
     return () => {
@@ -420,9 +401,10 @@ export default function Room({
             }
             const { clientX, clientY } = e;
             cancelAnimationFrame(pending.current);
-            pending.current = requestAnimationFrame(() =>
-              move(clientX, clientY),
-            );
+            pending.current = requestAnimationFrame(() => {
+              move(clientX, clientY);
+              setHover(lookup.current?.at(clientX, clientY) ?? null);
+            });
           }}
           onPointerDown={(e) => {
             if (e.pointerType === "touch") clear();

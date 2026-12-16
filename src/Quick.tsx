@@ -22,7 +22,7 @@ export function Quick({
             3,
           ],
           [
-            t("Rechnung verstehen", "Understand your bill"),
+            t("Rechnung ansehen", "View your bill"),
             t("Abrechnung 2025", "2025 statement"),
             ReceiptText,
             1,

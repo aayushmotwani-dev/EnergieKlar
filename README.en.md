@@ -4,50 +4,48 @@
 
 [![Tests](https://github.com/aayushmotwani-dev/EnergieKlar/actions/workflows/test.yml/badge.svg)](https://github.com/aayushmotwani-dev/EnergieKlar/actions/workflows/test.yml)
 
-**What happens to my electricity bill if I pay more each month, or use less?** EnergieKlar answers both for a sample household. The web app combines a yearly forecast with a 3D apartment where you click appliances and see what they cost.
+EnergieKlar is a web app about the electricity bill of a sample household. It shows how much the household will probably have to pay at the end of the year, and what changes if it pays more in advance or uses less electricity. You can click the appliances in a 3D apartment.
 
-### [▶ Open the live demo](https://aayushmotwani-dev.github.io/EnergieKlar/)
+**[Open the live demo](https://aayushmotwani-dev.github.io/EnergieKlar/)** (German and English, no sign-in). Select **English** (**EN** on small screens) at the top.
 
-No sign-in, no installation, in German and English. Select **English** (**EN** on small screens) at the top. All data is fictional.
-
-Prefer offline? [Download EnergieKlar.html](https://github.com/aayushmotwani-dev/EnergieKlar/releases/latest/download/EnergieKlar.html) and open it in a browser. The whole app is in that one file of about 0.5 MB.
+The app is also available as a [single HTML file](https://github.com/aayushmotwani-dev/EnergieKlar/releases/latest/download/EnergieKlar.html) of about 0.5 MB that runs without internet access. All data is made up.
 
 ![The mouse points at appliances in the apartment and selects them with a click](docs/interaction.gif)
 
-## At a glance
+## Features
 
-- **A clear forecast:** annual cost, payments made and the remaining balance side by side.
-- **One 3D apartment, two techniques:** a fast view without a 3D library appears at once. The live demo can also load the same apartment in Unity WebGL.
-- **Usable by everyone:** keyboard, screen reader texts, light and dark mode, high contrast, reduced motion and a print view.
-- **Works when something is missing:** if Unity or 3D graphics fail, every feature stays available through buttons.
-- **Tested automatically:** 31 unit tests and 64 browser tests in five browser profiles on every push, including random clicks and input.
+- Forecast for 2026 with annual cost, payments made and the balance due or credit
+- Change the monthly payment, the meter reading or the appliance use and compare the result
+- 3D apartment drawn in the browser without a 3D library. The live demo can also load the same apartment in Unity WebGL.
+- Keyboard and screen reader support, dark mode and a print view
+- If 3D graphics or Unity do not run, you select the appliances with the buttons below.
 
-**Built with:** React 19 · TypeScript · Vite · Unity 6 (C#, WebGL) · Vitest · Playwright · GitHub Actions
+The app is built with React 19, TypeScript and Vite, and the second 3D view with Unity 6 and C#. Every push runs 31 unit tests (Vitest) and 64 browser tests (Playwright) in five browser profiles.
 
 ![English dashboard showing the €104 balance, €944 annual cost and monthly consumption chart](docs/overview.png)
 
-More pictures: [dark mode (German)](docs/nacht.png) · [Energy Lab](docs/apartment.png)
+More pictures: [dark mode (German)](docs/nacht.png) and [Energy Lab](docs/apartment.png)
 
-## Try it in one minute
+## Examples
 
-Choose **Demo → Restore original values** before each experiment.
+Restore the original values under **Demo** before each example.
 
-| Experiment | What to do | Annual cost | Balance due |
+| Change | Input | Annual cost | Balance due |
 | --- | --- | ---: | ---: |
-| Starting point | Open **Overview** | €944.00 | €104.00 |
-| Pay more each month | Under **Payments**, accept €96 | €944.00 | €0.00 |
-| Use less | In **Energy Lab**, lower the dryer from three cycles a week to two and apply it to the forecast | €932.44 | €92.44 |
-| Correct a meter reading | Under **Meter**, enter `014100` and update the forecast | €970.86 | €130.86 |
+| none | Open **Overview** | €944.00 | €104.00 |
+| higher payment | Under **Payments**, accept €96 | €944.00 | €0.00 |
+| lower usage | In **Energy Lab**, lower the dryer from three cycles a week to two and apply it to the forecast | €932.44 | €92.44 |
+| different meter reading | Under **Meter**, enter `014100` and update the forecast | €970.86 | €130.86 |
 
-This shows the difference: a higher payment only spreads the cost. Only using less saves money.
+With a higher payment the household only pays earlier. The annual cost drops only when it uses less.
 
-## How the forecast works
+## Calculation
 
-- **Annual cost:** 2,400 kWh × €0.34/kWh + €128 fixed charge = €944.
-- **Balance due:** €560 is already paid and four payments of €70 follow. That leaves €104.
-- **Appliances:** one dryer cycle less per week saves 2 kWh × 17 weeks = 34 kWh, or €11.56 by the end of the year.
-- **Input limits:** monthly payments range from €0 to €1,000. A reading below July’s 13,835 kWh is rejected. More than 5,000 kWh in one month needs a confirmation.
-- **Simplifications:** one meter and a fixed tariff. Feed-in, meter replacement and time-of-use prices are not included.
+- The annual cost is 2,400 kWh × €0.34/kWh + €128 fixed charge = €944.
+- By August €560 is paid, followed by four payments of €70. That leaves €104.
+- One dryer cycle less per week saves 2 kWh × 17 weeks = 34 kWh by the end of the year, which is €11.56.
+- The monthly payment can be between €0 and €1,000. A reading below July’s 13,835 kWh is rejected, and more than 5,000 kWh in one month needs a confirmation.
+- The calculation assumes one meter and a fixed tariff. Feed-in, meter replacement and time-of-use prices are not included.
 
 ## Architecture
 
@@ -79,7 +77,7 @@ npm run test:ui
 
 The build checks the types, runs the unit tests and creates `dist/EnergieKlar.html`. The browser tests run in Chromium, Firefox, WebKit and the simulated iPhone 13 and Pixel 5, at widths from 320 to 1,440 pixels. [GitHub Actions](.github/workflows/test.yml) runs both on every push to `main` and keeps the screenshots.
 
-The [random test](ui/monkey.spec.ts) clicks, types and drags without a plan, then compares every amount with the formulas. `EK_STEPS` sets the number of actions per run and `EK_SEED` the starting value.
+The [random test](ui/monkey.spec.ts) clicks and types at random in the app and then recalculates every amount. `EK_STEPS` sets the number of actions per run and `EK_SEED` the starting value.
 
 With `EK_BROWSER=chrome` or `EK_BROWSER=msedge` the Chromium profile uses the installed browser. `EK_INTER_FILE` points the font test to a local Inter TTF.
 
@@ -131,7 +129,7 @@ node -e "require('node:fs').copyFileSync('Unity/Assets/Resources/Room.json','src
 
 ## More files
 
-- [Study guide (German)](research/Studienleitfaden.html): a blank template for user tests. There are no participant results yet.
+- [Study guide (German)](research/Studienleitfaden.html): a template for user tests. No test has taken place yet.
 - [NOTICE.txt](NOTICE.txt): licenses of the bundled libraries and icons.
 
-A portfolio project by [Aayush Motwani](https://aayushmotwani.vercel.app/) with fictional data.
+A project by [Aayush Motwani](https://aayushmotwani.vercel.app/).

@@ -36,8 +36,8 @@ export function Invoice({ go }: { go: () => void }) {
         />
         <p className="tip">
           {t(
-            `Sie haben ${euros(lastYear.paidCents)} vorausgezahlt. Die Stromkosten lagen bei ${euros(past.totalCents)}. Die Differenz von ${euros(past.balanceCents)} gehört zur Abrechnung 2025.`,
-            `You paid ${euros(lastYear.paidCents)} towards a total electricity cost of ${euros(past.totalCents)}. The remaining ${euros(past.balanceCents)} belongs to your 2025 bill.`,
+            `Der Strom hat ${euros(past.totalCents)} gekostet, vorausgezahlt waren ${euros(lastYear.paidCents)}. Deshalb mussten Sie für 2025 noch ${euros(past.balanceCents)} nachzahlen.`,
+            `Your electricity cost ${euros(past.totalCents)} and you had paid ${euros(lastYear.paidCents)} in advance. That left ${euros(past.balanceCents)} to pay for 2025.`,
           )}
         </p>
         <Primary click={() => window.print()}>
@@ -45,7 +45,7 @@ export function Invoice({ go }: { go: () => void }) {
         </Primary>
       </section>
       <section className="card">
-        <h2>{t("Einfach erklärt", "Billing terms")}</h2>
+        <h2>{t("Begriffe auf der Rechnung", "Billing terms")}</h2>
         {[
           [
             t("Arbeitspreis", "Unit rate"),
@@ -57,7 +57,7 @@ export function Invoice({ go }: { go: () => void }) {
           [
             t("Grundpreis", "Fixed charge"),
             t(
-              `Für den Stromanschluss fallen im Beispiel jährlich ${euros(tariff.annualBaseCents)} an, auch bei null Verbrauch.`,
+              `Für den Stromanschluss fallen im Beispiel jährlich ${euros(tariff.annualBaseCents)} an, auch wenn Sie keinen Strom verbrauchen.`,
               `The annual fixed charge is ${euros(tariff.annualBaseCents)}, even if you use no electricity.`,
             ),
           ],
@@ -71,7 +71,7 @@ export function Invoice({ go }: { go: () => void }) {
           [
             t("Guthaben und Nachzahlung", "Credit and balance due"),
             t(
-              "Wenn Sie mehr gezahlt haben als der Strom kostet, entsteht ein Guthaben. Bei zu niedrigen Abschlägen bleibt eine Nachzahlung.",
+              "Haben Sie mehr gezahlt, als der Strom gekostet hat, bekommen Sie ein Guthaben. Haben Sie weniger gezahlt, müssen Sie den Rest nachzahlen.",
               "If you pay more than the cost of the electricity you use, you get a credit. If you pay less, you owe the difference.",
             ),
           ],
@@ -86,8 +86,8 @@ export function Invoice({ go }: { go: () => void }) {
         ))}
         <p>
           {t(
-            "Die Prognose für 2026 wird separat berechnet.",
-            "Your 2026 forecast is calculated separately.",
+            "Für die Prognose 2026 spielt diese Rechnung keine Rolle.",
+            "This bill does not affect your 2026 forecast.",
           )}
         </p>
         <Primary click={go}>

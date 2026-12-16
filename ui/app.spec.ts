@@ -195,7 +195,7 @@ test("invoice, keyboard glossary and network isolation", async ({ page }) => {
     if (/^https?:/.test(req.url())) requests.push(req.url());
   });
   await page.reload();
-  await page.getByText("Rechnung verstehen").click();
+  await page.getByText("Rechnung ansehen").click();
   await expect(page.locator("dl")).toContainText("36,00");
   const summary = page.locator("summary").first();
   await summary.focus();

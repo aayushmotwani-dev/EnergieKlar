@@ -1308,9 +1308,6 @@ td:first-child {
   background: transparent;
   border: 2px solid var(--selected);
 }
-.strip i[style*="width: 0%"] {
-  display: none;
-}
 .legend b,
 .annual,
 .heroSum,

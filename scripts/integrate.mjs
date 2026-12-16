@@ -25,7 +25,7 @@ const config = {
   codeUrl: byExt(".wasm"),
   productName: "EnergieKlar",
   companyName: "EnergieKlar",
-  productVersion: "0.3.1",
+  productVersion: "0.3.2",
 };
 const loader = byExt(".loader.js");
 cpSync(source, "dist/Room/Build", { recursive: true });
@@ -63,7 +63,7 @@ window.addEventListener("energie:selection",event=>{
  const d=event.detail
  if(d?.version===1&&d.type==="appliance:selected"&&allowed.includes(d.id))emit({version:1,type:d.type,id:d.id})
 })
-let interactive=false,pointing=false
+let pointing=false
 function hover(id){
  canvas.style.cursor=id?"pointer":"default"
  emit({version:1,type:"appliance:hovered",id})
@@ -71,7 +71,6 @@ function hover(id){
 window.addEventListener("energie:hover",event=>{
  const d=event.detail
  if(d?.version!==1||d.type!=="appliance:hovered"||!(d.id===null||allowed.includes(d.id)))return
- interactive=true
  if(pointing||d.id===null)hover(d.id)
 })
 async function run(){
@@ -85,22 +84,20 @@ async function run(){
    if(on===pointing)return
    pointing=on
    if(!on)hover(null)
-   if(interactive)unity.SendMessage("EnergyRoom","SetPointer",on?"on":"off")
+   unity.SendMessage("EnergyRoom","SetPointer",on?"on":"off")
  }
  for(const type of ["pointermove","pointerdown"])canvas.addEventListener(type,e=>pointer(e.pointerType==="mouse"||e.pointerType==="pen"),true)
  for(const type of ["pointerleave","pointercancel"])canvas.addEventListener(type,()=>pointer(false))
  window.addEventListener("blur",()=>pointer(false))
- if(interactive)unity.SendMessage("EnergyRoom","SetPointer","off")
+ unity.SendMessage("EnergyRoom","SetPointer","off")
  window.addEventListener("message",e=>{
   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ek:state")return
   const {id,angle,lang,keyboard,theme,version}=e.data
  if(version!==1||!allowed.includes(id)||!(keyboard===null||allowed.includes(keyboard))||
  !Number.isInteger(angle)||angle<3||angle>33||!["light","dark"].includes(theme)||!["de","en"].includes(lang))return
  document.body.style.backgroundColor=theme==="dark"?"#1b3c39":"#e1f4e9"
- if(interactive){
  unity.SendMessage("EnergyRoom","SetKeyboard",keyboard||"")
  unity.SendMessage("EnergyRoom","SetTheme",theme)
- }
   document.documentElement.lang=lang
    const label=lang==="en"?"Apartment":"Wohnung"
    document.title="EnergieKlar · "+label
