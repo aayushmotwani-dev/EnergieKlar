@@ -11,30 +11,35 @@
     sans-serif;
   color: var(--ink);
   color-scheme: light;
-  background: #f3f7f5;
+  background: #f6f6f7;
   font-size: 15px;
-  --green: #00694f;
-  --dark: #073e33;
-  --muted: #586d67;
-  --line: #e2e8e4;
-  --ink: #142e2a;
+  --ink: #39393a;
+  --dark: #262627;
+  --secondary: #515154;
+  --muted: #626265;
   --surface: #fff;
-  --subtle: #f0f5f3;
-  --secondary: #435d56;
-  --accent: #07533f;
-  --onAccent: #fff;
-  --tint: #e1f4e9;
-  --edge: #b9dfcd;
-  --track: #d0e3db;
-  --fieldEdge: #748d84;
-  --error: #a73518;
-  --bar: #429474;
-  --selected: #065640;
-  --pattern: #548a78;
-  --stripe: #e0f3ea;
-  --paid: #08775b;
-  --planned: #67c49d;
-  --due: #e9a43c;
+  --subtle: #f3f3f5;
+  --line: #e4e4e7;
+  --accent: #ea1b0a;
+  --accentHover: #b3140a;
+  --brand: #d8180a;
+  --teal: #126567;
+  --tint: #e5f2f2;
+  --edge: #b5d6d7;
+  --track: #d3dddf;
+  --fieldEdge: #7c7c80;
+  --error: #b3140a;
+  --cost: #b3140a;
+  --costTint: #fdeceb;
+  --saving: #1a6b2f;
+  --savingTint: #e5f4e6;
+  --bar: #3d9193;
+  --selected: #126567;
+  --pattern: #5a9c9e;
+  --stripe: #e0f0f0;
+  --paid: #126567;
+  --planned: #74bcbd;
+  --due: #ea1b0a;
   font-synthesis: none;
 }
 body,
@@ -71,7 +76,7 @@ button[aria-disabled="true"] {
   cursor: default;
 }
 button:hover {
-  color: var(--green);
+  color: var(--teal);
 }
 :focus-visible {
   outline: 3px solid #337dc5;
@@ -88,7 +93,7 @@ svg {
   z-index: 5;
   padding: 12px;
   background: var(--surface);
-  color: var(--green);
+  color: var(--teal);
 }
 .skip:focus {
   top: 8px;
@@ -141,8 +146,8 @@ footer {
   width: 35px;
   height: 37px;
   border-radius: 12px 12px 12px 3px;
-  background: #087457;
-  color: #e5ff83;
+  background: var(--accent);
+  color: #fff;
   transform: skew(-5deg);
 }
 nav {
@@ -167,7 +172,7 @@ nav svg,
   height: 17px;
 }
 nav button[aria-current] {
-  color: var(--green);
+  color: var(--brand);
   font-weight: 680;
 }
 nav button[aria-current]:after {
@@ -178,7 +183,7 @@ nav button[aria-current]:after {
   left: 0;
   right: 0;
   border-radius: 3px 3px 0 0;
-  background: var(--green);
+  background: var(--accent);
 }
 .utilities {
   gap: 15px;
@@ -204,7 +209,7 @@ nav button[aria-current]:after {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #11956a;
+  background: var(--accent);
 }
 .intro {
   margin: 34px 0 23px;
@@ -252,18 +257,18 @@ dialog {
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow:
-    0 3px 6px #14392e04,
-    0 10px 28px #153d3108;
+    0 3px 6px #26262704,
+    0 10px 28px #2626270a;
   border-radius: 22px;
   padding: 28px;
   min-width: 0;
 }
 .hero {
-  background: linear-gradient(115deg, #e1f7e9 10%, #d7f3e7 46%, #bde7ee 100%);
+  background: linear-gradient(115deg, #fff8f4 10%, #fde9e2 50%, #fbd3c4 100%);
   position: relative;
   overflow: hidden;
   padding: 32px 34px;
-  border-color: var(--edge);
+  border-color: #f5cdbf;
   color: var(--dark);
   display: flex;
   align-items: center;
@@ -290,7 +295,7 @@ dialog {
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: var(--green);
+  color: var(--teal);
   font-weight: 620;
   background: #ffffffa8;
   padding: 6px 12px;
@@ -320,7 +325,7 @@ dialog {
 }
 .primary {
   border-radius: 12px;
-  color: var(--onAccent);
+  color: #fff;
   background: var(--accent);
   padding: 14px 19px;
   font-size: 14px;
@@ -328,14 +333,10 @@ dialog {
   min-height: 46px;
   line-height: 1.35;
 }
-.primary:hover {
-  background: #006c51;
-  color: white;
-  box-shadow: 0 4px 12px #10503d22;
-}
+.primary:hover,
 .primary:active {
-  background: #073a2f;
-  color: white;
+  background: var(--accentHover);
+  color: #fff;
 }
 .breakdown {
   display: flex;
@@ -408,8 +409,8 @@ dialog {
 }
 .toggle [aria-pressed="true"] {
   background: var(--surface);
-  color: var(--green);
-  box-shadow: 0 1px 5px #17372e22;
+  color: var(--teal);
+  box-shadow: 0 1px 5px #26262722;
 }
 .chartInfo {
   font-size: 13px;
@@ -418,7 +419,7 @@ dialog {
 }
 .chartInfo b {
   font-size: 17px;
-  color: var(--green);
+  color: var(--teal);
   margin-right: 6px;
   letter-spacing: -0.2px;
 }
@@ -478,13 +479,13 @@ dialog {
 }
 .bar[aria-pressed="true"] span {
   font-weight: 700;
-  color: var(--green);
+  color: var(--teal);
 }
 .bar.pred[aria-pressed="true"] i {
   background: repeating-linear-gradient(
     -45deg,
     var(--selected) 0 3px,
-    #6cbb9a 3px 5px
+    var(--bar) 3px 5px
   );
 }
 .chartBottom {
@@ -506,7 +507,7 @@ dialog {
   background: var(--bar);
 }
 .textbtn {
-  color: var(--green);
+  color: var(--teal);
   font-size: 13.5px;
   min-height: 32px;
   gap: 7px;
@@ -574,16 +575,16 @@ dialog {
   flex-shrink: 0;
 }
 .t3 {
-  background: #e2f4ea;
-  color: #087459;
+  background: var(--tint);
+  color: var(--teal);
 }
 .t1 {
-  background: #e9efff;
-  color: #455fa2;
+  background: #fdeceb;
+  color: #b3140a;
 }
 .t4 {
-  background: #fff2d6;
-  color: #966124;
+  background: #f5e6f4;
+  color: #8a1277;
 }
 .tile svg {
   width: 22px;
@@ -639,7 +640,7 @@ dl div:last-child dt {
   background: var(--tint);
   padding: 16px 18px;
   font-size: 14px;
-  color: var(--green);
+  color: var(--teal);
   font-weight: 450;
   margin: 20px 0;
   line-height: 1.55;
@@ -687,7 +688,7 @@ label {
   width: 38px;
   border-radius: 50%;
   background: var(--surface);
-  color: var(--green);
+  color: var(--teal);
   border: 1px solid var(--edge);
   flex-shrink: 0;
 }
@@ -701,24 +702,24 @@ input[type="range"] {
   border-radius: 12px;
   margin: 26px 0 14px;
   cursor: pointer;
-  accent-color: var(--green);
+  accent-color: var(--teal);
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 23px;
   height: 23px;
   background: var(--surface);
-  border: 6px solid var(--green);
+  border: 6px solid var(--teal);
   border-radius: 100%;
   box-shadow: 0 0 0 2px var(--surface);
 }
 input[type="checkbox"] {
-  accent-color: var(--green);
+  accent-color: var(--teal);
 }
 .outcome {
   padding: 21px;
   background: var(--tint);
-  color: var(--green);
+  color: var(--teal);
   border-radius: 16px;
   margin: 22px 0;
   font-size: 14px;
@@ -758,8 +759,8 @@ details p {
     700 29px Consolas,
     monospace;
   letter-spacing: 2px;
-  color: #d9f9e3;
-  background: #16332d;
+  color: #e8fbfb;
+  background: #2b2c2e;
   padding: 30px 10px;
   border-radius: 14px;
   margin: 24px 0;
@@ -770,7 +771,7 @@ details p {
     14px "Segoe UI",
     sans-serif;
   letter-spacing: 0;
-  color: #aed5be;
+  color: #c4d9da;
 }
 .dial span {
   margin-right: 7px;
@@ -791,11 +792,11 @@ details p {
 }
 .devices button[aria-pressed="true"] {
   background: var(--tint);
-  border-color: var(--green);
-  color: var(--green);
+  border-color: var(--teal);
+  color: var(--teal);
 }
 .devices button:hover {
-  border-color: var(--green);
+  border-color: var(--teal);
 }
 .mark {
   position: absolute;
@@ -804,7 +805,7 @@ details p {
   top: 10px;
   right: 10px;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--teal);
 }
 .cancel {
   display: flex;
@@ -815,10 +816,10 @@ dialog {
   max-height: 88vh;
   max-height: 88dvh;
   color: inherit;
-  box-shadow: 0 24px 100px #002c2230;
+  box-shadow: 0 24px 100px #00000038;
 }
 dialog::backdrop {
-  background: #06251f68;
+  background: #1a1a1b80;
 }
 table {
   width: 100%;
@@ -1180,7 +1181,7 @@ td:first-child {
     overflow-wrap: anywhere;
   }
   .extreme .heroCopy {
-    background: #e2f6ebe8;
+    background: #fff6f2e8;
     padding: 8px;
     border-radius: 10px;
   }
@@ -1306,7 +1307,7 @@ td:first-child {
 }
 .credit .d2 {
   background: transparent;
-  border: 2px solid var(--selected);
+  border: 2px solid var(--saving);
 }
 .legend b,
 .annual,
@@ -1328,7 +1329,7 @@ dd {
     font-size: 14px;
     gap: 8px;
     align-items: center;
-    color: var(--green);
+    color: var(--teal);
     padding: 13px 10px;
     background: var(--tint);
     border-radius: 10px;
@@ -1368,8 +1369,8 @@ dd {
   border-radius: 20px;
 }
 .languages [aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--onAccent);
+  background: var(--dark);
+  color: var(--surface);
 }
 .languages .shortName {
   display: none;
@@ -1463,10 +1464,14 @@ dd {
   color: var(--dark);
 }
 .themeSwitch:hover {
-  border-color: var(--green);
+  border-color: var(--teal);
 }
 .field {
   background: var(--surface);
+}
+.field::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 .legend b,
 .annual,
@@ -1493,14 +1498,14 @@ dd,
   left: calc(50% - 2.5px);
 }
 .quick > button:hover > svg {
-  color: var(--green);
+  color: var(--teal);
   transform: translateX(2px);
 }
 input[type="range"]::-moz-range-thumb {
   box-sizing: border-box;
   width: 23px;
   height: 23px;
-  border: 6px solid var(--green);
+  border: 6px solid var(--teal);
   border-radius: 50%;
   background: var(--surface);
 }
@@ -1567,29 +1572,32 @@ input[type="range"]::-moz-range-thumb {
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    background: #0c191e;
-    --ink: #edf6f5;
-    --surface: #14262c;
-    --subtle: #1c343a;
-    --dark: #edfff8;
-    --green: #83e9c2;
-    --accent: #88edc7;
-    --onAccent: #0a362d;
-    --line: #2b4248;
-    --edge: #396057;
-    --muted: #abc0c4;
-    --secondary: #bfd1d4;
-    --track: #466562;
-    --tint: #1b3c39;
-    --fieldEdge: #789c98;
-    --error: #ffa892;
-    --bar: #499d89;
-    --selected: #a0f4cf;
-    --stripe: #244449;
-    --pattern: #79bbaa;
-    --paid: #5fd6ac;
-    --planned: #73adbf;
-    --due: #ffcb79;
+    background: #151617;
+    --ink: #f3f3f4;
+    --dark: #ffffff;
+    --secondary: #cbccd0;
+    --muted: #b0b1b6;
+    --surface: #212224;
+    --subtle: #2c2e31;
+    --line: #3b3d41;
+    --brand: #ff8d80;
+    --teal: #86d6d7;
+    --tint: #1d3a3c;
+    --edge: #3f6365;
+    --track: #4c5559;
+    --fieldEdge: #8d9097;
+    --error: #ffa397;
+    --cost: #ffa397;
+    --costTint: #47201d;
+    --saving: #8fe0a0;
+    --savingTint: #1c3f27;
+    --bar: #4a9fa1;
+    --selected: #9be6e7;
+    --stripe: #26474a;
+    --pattern: #72b9bb;
+    --paid: #5cbcbe;
+    --planned: #9fb4bb;
+    --due: #ff6b5c;
   }
   [data-theme="dark"] :focus-visible {
     outline-color: #ffcf82;
@@ -1597,35 +1605,22 @@ input[type="range"]::-moz-range-thumb {
   [data-theme="dark"] .themeSwitch {
     color: #ffcf82;
   }
-  [data-theme="dark"] .logo span {
-    background: #17674f;
-  }
   [data-theme="dark"] .hero {
     background:
-      radial-gradient(ellipse at 87% 90%, #396574, transparent 56%),
-      linear-gradient(110deg, #123f3c, #132c47 80%);
-    border-color: #315556;
+      radial-gradient(ellipse at 87% 90%, #7a2b3f, transparent 60%),
+      linear-gradient(110deg, #2a2227, #3a1c3c 85%);
+    border-color: #553442;
   }
-  [data-theme="dark"] .flag,
-  [data-theme="dark"] .t3 {
-    background: #205048;
-    color: #a8f4dc;
+  [data-theme="dark"] .flag {
+    background: #00000059;
   }
   [data-theme="dark"] .t1 {
-    background: #223b59;
-    color: #abd1ff;
+    background: #47201d;
+    color: #ffa397;
   }
   [data-theme="dark"] .t4 {
-    background: #453b2f;
-    color: #ffce84;
-  }
-  [data-theme="dark"] .flag span,
-  [data-theme="dark"] .demo i {
-    background: var(--green);
-  }
-  [data-theme="dark"] .primary:hover {
-    color: var(--onAccent);
-    background: #acf7d9;
+    background: #432340;
+    color: #efabe4;
   }
   [data-theme="dark"] .daySky {
     display: none;
@@ -1677,18 +1672,18 @@ input[type="range"]::-moz-range-thumb {
     fill: #102e37;
   }
   [data-theme="dark"] .roomView {
-    background: radial-gradient(ellipse at center, #375965, #16363a);
+    background: radial-gradient(ellipse at center, #3a5d61, #1d3a3c);
   }
   [data-theme="dark"] .roomView iframe {
     filter: brightness(0.83) saturate(0.95);
   }
   [data-theme="dark"] dialog::backdrop {
-    background: #030e14b8;
+    background: #000000b8;
   }
 }
 @media screen and (max-width: 620px) {
   [data-theme="dark"] .extreme .heroCopy {
-    background: #11383df0;
+    background: #2a2227f0;
   }
 }
 @media (forced-colors: active) {
@@ -1725,4 +1720,24 @@ nav[data-fit="icons"] svg {
   display: block;
   width: 18px;
   height: 18px;
+}
+
+/* Money: green when the household pays less, red when it pays more. */
+.saving,
+.legend .saving {
+  color: var(--saving);
+}
+.cost,
+.legend .cost {
+  color: var(--cost);
+}
+.outcome.saving,
+.tip.saving,
+.mobileImpact.saving {
+  background: var(--savingTint);
+}
+.outcome.cost,
+.tip.cost,
+.mobileImpact.cost {
+  background: var(--costTint);
 }

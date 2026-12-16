@@ -44,6 +44,11 @@ test("language changes keep the selected month, view and open billing terms", as
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page).toHaveTitle(/Electricity forecast 2026/);
+  // Opening the link again always starts in German.
+  const fresh = await page.context().newPage();
+  await fresh.goto(url);
+  await expect(fresh.locator("html")).toHaveAttribute("lang", "de");
+  await fresh.close();
   await page.getByLabel("Demo help").click();
   await page.getByRole("dialog").getByText("Open Energy Lab").click();
   await expect(page.locator("h1")).toHaveText("Energy Lab");
@@ -89,7 +94,15 @@ test("the selected appliance, draft, angle and totals stay in sync", async ({
   page,
 }) => {
   await nav(page, "Energie-Labor");
+  const result = page.locator(".outcome");
+  await page.getByLabel("Trockengänge erhöhen").click();
+  await expect(result).toContainText("Mehrkosten");
+  await expect(result).toHaveClass("outcome cost");
   await page.getByLabel("Trockengänge verringern").click();
+  await expect(result).toHaveClass("outcome ");
+  await page.getByLabel("Trockengänge verringern").click();
+  await expect(result).toContainText("Ersparnis");
+  await expect(result).toHaveClass("outcome saving");
   await page.getByLabel("Blickwinkel").press("End");
   await page.locator(".devices").getByText("Waschmaschine").click();
   await language(page, "English");
@@ -110,7 +123,7 @@ test("the selected appliance, draft, angle and totals stay in sync", async ({
 
 test("switch still works when storage is disabled", async ({ page }) => {
   await page.addInitScript(() =>
-    Object.defineProperty(window, "localStorage", {
+    Object.defineProperty(window, "sessionStorage", {
       get() {
         throw new Error("disabled");
       },

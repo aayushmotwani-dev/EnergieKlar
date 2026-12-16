@@ -181,3 +181,7 @@ export function isHoverMessage(
 ): value is { version: 1; type: "appliance:hovered"; id: ApplianceId | null } {
   return message(value, "appliance:hovered", true);
 }
+
+// The colour of an amount. Positive means the household pays more.
+export const tone = (extra: number) =>
+  extra > 0 ? "cost" : extra < 0 ? "saving" : "";

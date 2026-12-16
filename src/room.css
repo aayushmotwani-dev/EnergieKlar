@@ -14,8 +14,8 @@
   bottom: 5px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--accent);
-  color: var(--onAccent);
+  background: var(--dark);
+  color: var(--surface);
   padding: 4px 10px;
   border-radius: 20px;
   white-space: nowrap;
@@ -59,7 +59,7 @@
 .ekRoom input[type="range"] {
   width: 118px;
   margin: 0;
-  accent-color: var(--green);
+  accent-color: var(--teal);
 }
 .ekRoom small {
   color: var(--secondary);

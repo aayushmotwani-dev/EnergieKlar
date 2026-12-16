@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { bill, lastYear, tariff } from "./energy";
+import { bill, lastYear, tariff, tone } from "./energy";
 import { useLocale } from "./locale";
 import { Rows } from "./Rows";
 import { Primary } from "./Primary";
@@ -31,7 +31,11 @@ export function Invoice({ go }: { go: () => void }) {
               t("Gezahlte Abschläge", "Payments made"),
               "− " + money(lastYear.paidCents),
             ],
-            [t("Nachzahlung", "Balance due"), money(past.balanceCents)],
+            [
+              t("Nachzahlung", "Balance due"),
+              money(past.balanceCents),
+              tone(past.balanceCents),
+            ],
           ]}
         />
         <p className="tip">

@@ -30,7 +30,7 @@ export function ThemeSwitch() {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#0c191e" : "#f3f7f5");
+      ?.setAttribute("content", dark ? "#151617" : "#f6f6f7");
   }, [theme, dark]);
   const label = dark
     ? t("Hellen Modus aktivieren", "Switch to light mode")

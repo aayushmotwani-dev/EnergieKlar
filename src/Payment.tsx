@@ -5,6 +5,7 @@ import {
   parseEuro,
   scenario,
   sliderMax,
+  tone,
   type Plan,
 } from "./energy";
 import { useLocale } from "./locale";
@@ -155,7 +156,7 @@ export function Payment({
       </section>
       <section className="card">
         <h2>{t("Prognose zum Jahresende", "Year-end forecast")}</h2>
-        <div className="outcome" role="status">
+        <div className={"outcome " + tone(f.balanceCents)} role="status">
           {balance(f.balanceCents)}
           <strong>{amount(f.balanceCents)}</strong>
         </div>

@@ -122,8 +122,8 @@ public sealed class EnergyRoom : MonoBehaviour
     }
     public void SetTheme(string theme)
     {
-        if(theme=="dark")view.backgroundColor=new Color32(27,60,57,255);
-        if(theme=="light")view.backgroundColor=new Color32(225,244,233,255);
+        if(theme=="dark")view.backgroundColor=new Color32(29,58,60,255);
+        if(theme=="light")view.backgroundColor=new Color32(229,242,242,255);
         Redraw();
     }
     public void SetKeyboard(string id)

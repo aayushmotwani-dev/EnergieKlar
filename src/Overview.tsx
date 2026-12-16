@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { type ApplianceId, type Plan, type Uses } from "./energy";
+import { tone, type ApplianceId, type Plan, type Uses } from "./energy";
 import { useLocale } from "./locale";
 import { Breakdown } from "./Breakdown";
 import { Chart } from "./Chart";
@@ -40,7 +40,9 @@ export function Overview({
             <span />
             {t("Prognose 2026", "2026 forecast")}
           </span>
-          <div className="heroSum">{amount(f.balanceCents)}</div>
+          <div className={"heroSum " + tone(f.balanceCents)}>
+            {amount(f.balanceCents)}
+          </div>
           <h2>
             {f.balanceCents === 0
               ? t("Voraussichtlich ausgeglichen", "No balance expected")

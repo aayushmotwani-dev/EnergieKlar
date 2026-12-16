@@ -52,7 +52,7 @@ export function Counter({
         onChange={(e) => clamp(Number(e.target.value))}
         style={{
           background:
-            "linear-gradient(to right,var(--green) " +
+            "linear-gradient(to right,var(--teal) " +
             (n / max) * 100 +
             "%, var(--track) " +
             (n / max) * 100 +

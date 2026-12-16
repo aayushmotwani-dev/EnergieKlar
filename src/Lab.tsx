@@ -7,6 +7,7 @@ import {
   defaults,
   project,
   tariff,
+  tone,
   weeks,
   type ApplianceId,
   type Uses,
@@ -118,7 +119,7 @@ export function Lab({
           max={a.max}
           onChange={(n) => update({ ...draft, [id]: n })}
         />
-        <div className="mobileImpact" aria-live="polite">
+        <div className={"mobileImpact " + tone(-rest.kwh)} aria-live="polite">
           {rest.kwh >= 0
             ? t("Ersparnis bis Jahresende", "Savings by year-end")
             : t("Mehrkosten bis Jahresende", "Extra cost by year-end")}
@@ -134,7 +135,7 @@ export function Lab({
           {t("kWh im Jahr. Das kostet", "kWh per year. This costs")}{" "}
           {money(Math.round(yearlyKwh * tariff.centsPerKwh))}.
         </p>
-        <p className="tip">
+        <p className={"tip " + tone(diff)}>
           {diff === 0
             ? t(
                 "Noch keine Änderung. Stellen Sie oben eine andere Nutzung ein.",
@@ -164,7 +165,7 @@ export function Lab({
       </section>
       <section className="card">
         <h2>{t("Alle vier Geräte", "All four appliances")}</h2>
-        <div className="outcome" role="status">
+        <div className={"outcome " + tone(-rest.kwh)} role="status">
           {rest.kwh >= 0
             ? t("Ersparnis bis Jahresende", "Savings by year-end")
             : t("Mehrkosten bis Jahresende", "Extra cost by year-end")}
@@ -178,12 +179,17 @@ export function Lab({
               t("Jahreskosten 2026", "2026 annual cost"),
               money(next.totalCents),
             ],
-            [balance(next.balanceCents) + " 2026", amount(next.balanceCents)],
+            [
+              balance(next.balanceCents) + " 2026",
+              amount(next.balanceCents),
+              tone(next.balanceCents),
+            ],
             [
               year.kwh >= 0
                 ? t("Ersparnis über 52 Wochen", "Savings over 52 weeks")
                 : t("Mehrkosten über 52 Wochen", "Extra cost over 52 weeks"),
               amount(year.cents),
+              tone(-year.kwh),
             ],
           ]}
         />

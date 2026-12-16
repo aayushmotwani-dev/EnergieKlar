@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import { scenario, type Plan } from "./energy";
+import { scenario, tone, type Plan } from "./energy";
 import { useLocale } from "./locale";
 
 export function Breakdown({ f, open }: { f: Plan; open: () => void }) {
@@ -40,7 +40,9 @@ export function Breakdown({ f, open }: { f: Plan; open: () => void }) {
           <div key={s}>
             <i className={"dot d" + i} />
             {s}
-            <b>{amount([paid, f.payments, f.balanceCents][i])}</b>
+            <b className={i === 2 ? tone(f.balanceCents) : undefined}>
+              {amount([paid, f.payments, f.balanceCents][i])}
+            </b>
           </div>
         ))}
       </div>

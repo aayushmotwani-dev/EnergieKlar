@@ -25,8 +25,8 @@ export function Landscape() {
           <stop offset="1" stopColor="#76b772" />
         </linearGradient>
         <linearGradient id="roof" x2=".95" y2="1">
-          <stop stopColor="#245852" />
-          <stop offset="1" stopColor="#113932" />
+          <stop stopColor="#55565a" />
+          <stop offset="1" stopColor="#2f3033" />
         </linearGradient>
         <linearGradient id="shadow" x1="0" x2="1" y2=".9">
           <stop stopColor="#558e61" />
@@ -143,9 +143,9 @@ export function Landscape() {
       />
       <path
         d="M165 194L211 128 258 198 254 204 211 143 174 197Z"
-        fill="#174941"
+        fill="#39393a"
       />
-      <path d="M254 204L414 177V183L254 210Z" fill="#102f2f" />
+      <path d="M254 204L414 177V183L254 210Z" fill="#232325" />
       <path
         d="M235 134L340 120 389 172 273 191Z"
         fill="#214555"
@@ -170,22 +170,22 @@ export function Landscape() {
         ))}
         <path d="M247 152L356 137M260 171L372 154" />
       </g>
-      <path d="M203 176v19l18 3v-20Z" fill="#29594f" />
+      <path d="M203 176v19l18 3v-20Z" fill="#39393a" />
       <path d="M206 179v13l12 2v-13" fill="#f8cd76" />
-      <path d="M192 252v-43l24 4v44Z" fill="#31695a" />
-      <path d="M196 252v-38l16 3v39Z" fill="#be8757" />
-      <path d="M223 215l21 4v25l-21-4Z" fill="#25544d" />
+      <path d="M192 252v-43l24 4v44Z" fill="#39393a" />
+      <path d="M196 252v-38l16 3v39Z" fill="#ea1b0a" />
+      <path d="M223 215l21 4v25l-21-4Z" fill="#39393a" />
       <path d="M226 219l15 3v18l-15-3Z" fill="#f3c781" />
-      <path d="M265 216L316 207V252L265 262Z" fill="#1e4d4a" />
+      <path d="M265 216L316 207V252L265 262Z" fill="#39393a" />
       <path d="M269 219L312 211V249L269 257Z" fill="#9fc7bf" />
       <path d="M269 219L312 211 269 255Z" fill="#73a6a0" />
-      <path d="M290 213V255" stroke="#1e4d4a" strokeWidth="3.5" />
+      <path d="M290 213V255" stroke="#39393a" strokeWidth="3.5" />
       {[337, 366].map((x) => (
         <g
           key={x}
           transform={"translate(" + x + " " + (x === 337 ? 205 : 200) + ")"}
         >
-          <path d="M0 0l22-4v24L0 24z" fill="#25554c" />
+          <path d="M0 0l22-4v24L0 24z" fill="#39393a" />
           <path d="M3 3l16-3v17L3 20Z" fill="#f8cc78" />
         </g>
       ))}

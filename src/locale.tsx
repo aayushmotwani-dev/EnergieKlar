@@ -26,9 +26,10 @@ const devices = {
   },
 };
 
+// Every new tab starts in German. A reload keeps the chosen language.
 function initialLanguage(): Language {
   try {
-    return localStorage.getItem(preference) === "en" ? "en" : "de";
+    return sessionStorage.getItem(preference) === "en" ? "en" : "de";
   } catch {
     return "de";
   }
@@ -100,7 +101,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       "EnergieKlar · " +
       locale.t("Stromprognose 2026", "Electricity forecast 2026");
     try {
-      localStorage.setItem(preference, lang);
+      sessionStorage.setItem(preference, lang);
     } catch {
       /* The current tab still works without storage. */
     }

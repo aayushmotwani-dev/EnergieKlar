@@ -25,12 +25,12 @@ const config = {
   codeUrl: byExt(".wasm"),
   productName: "EnergieKlar",
   companyName: "EnergieKlar",
-  productVersion: "0.3.2",
+  productVersion: "0.4.0",
 };
 const loader = byExt(".loader.js");
 cpSync(source, "dist/Room/Build", { recursive: true });
 const host = `<!doctype html><html lang="de"><meta charset="utf-8"><title>EnergieKlar · Wohnung</title>
-<style>body{margin:0;background:#e1f4e9}canvas{display:block;width:100vw;height:100vh;touch-action:manipulation}</style>
+<style>body{margin:0;background:#e5f2f2}canvas{display:block;width:100vw;height:100vh;touch-action:manipulation}</style>
 <canvas id="view" tabindex="0" aria-label="Wohnung"></canvas>
 <script>
 // Unity would block scrolling and the Tab key. The player needs only the mouse,
@@ -95,7 +95,7 @@ async function run(){
   const {id,angle,lang,keyboard,theme,version}=e.data
  if(version!==1||!allowed.includes(id)||!(keyboard===null||allowed.includes(keyboard))||
  !Number.isInteger(angle)||angle<3||angle>33||!["light","dark"].includes(theme)||!["de","en"].includes(lang))return
- document.body.style.backgroundColor=theme==="dark"?"#1b3c39":"#e1f4e9"
+ document.body.style.backgroundColor=theme==="dark"?"#1d3a3c":"#e5f2f2"
  unity.SendMessage("EnergyRoom","SetKeyboard",keyboard||"")
  unity.SendMessage("EnergyRoom","SetTheme",theme)
   document.documentElement.lang=lang
