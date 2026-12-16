@@ -24,7 +24,7 @@
 }
 .roomView {
   position: relative;
-  background: var(--tint);
+  background: var(--subtle);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -59,7 +59,7 @@
 .ekRoom input[type="range"] {
   width: 118px;
   margin: 0;
-  accent-color: var(--teal);
+  accent-color: var(--action);
 }
 .ekRoom small {
   color: var(--secondary);

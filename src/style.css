@@ -11,35 +11,36 @@
     sans-serif;
   color: var(--ink);
   color-scheme: light;
-  background: #f6f6f7;
+  background: #f5f4f0;
   font-size: 15px;
-  --ink: #39393a;
-  --dark: #262627;
-  --secondary: #515154;
-  --muted: #626265;
+  --ink: #333231;
+  --dark: #262626;
+  --secondary: #4d4c4a;
+  --muted: #5f5e5b;
   --surface: #fff;
-  --subtle: #f3f3f5;
-  --line: #e4e4e7;
+  --subtle: #f5f4f0;
+  --line: #e3e1da;
   --accent: #ea1b0a;
   --accentHover: #b3140a;
   --brand: #d8180a;
-  --teal: #126567;
-  --tint: #e5f2f2;
-  --edge: #b5d6d7;
-  --track: #d3dddf;
-  --fieldEdge: #7c7c80;
+  --action: #1f5fa8;
+  --tint: #e9f0f8;
+  --edge: #b7cde6;
+  --track: #d9d7d0;
+  --fieldEdge: #404040;
   --error: #b3140a;
   --cost: #b3140a;
   --costTint: #fdeceb;
   --saving: #1a6b2f;
   --savingTint: #e5f4e6;
-  --bar: #3d9193;
-  --selected: #126567;
-  --pattern: #5a9c9e;
-  --stripe: #e0f0f0;
-  --paid: #126567;
-  --planned: #74bcbd;
+  --bar: #5b8fc9;
+  --selected: #1f5fa8;
+  --pattern: #5b8fc9;
+  --stripe: #e3edf7;
+  --paid: #1f5fa8;
+  --planned: #8db4dd;
   --due: #ea1b0a;
+  --band: linear-gradient(100deg, #a01b13, #d8180a 32%, #bf2f3a 66%, #8c215e);
   font-synthesis: none;
 }
 body,
@@ -76,7 +77,7 @@ button[aria-disabled="true"] {
   cursor: default;
 }
 button:hover {
-  color: var(--teal);
+  color: var(--action);
 }
 :focus-visible {
   outline: 3px solid #337dc5;
@@ -93,7 +94,7 @@ svg {
   z-index: 5;
   padding: 12px;
   background: var(--surface);
-  color: var(--teal);
+  color: var(--action);
 }
 .skip:focus {
   top: 8px;
@@ -178,11 +179,11 @@ nav button[aria-current] {
 nav button[aria-current]:after {
   content: "";
   position: absolute;
-  bottom: -1px;
+  bottom: 4px;
   height: 3px;
   left: 0;
   right: 0;
-  border-radius: 3px 3px 0 0;
+  border-radius: 3px;
   background: var(--accent);
 }
 .utilities {
@@ -264,11 +265,11 @@ dialog {
   min-width: 0;
 }
 .hero {
-  background: linear-gradient(115deg, #fff8f4 10%, #fde9e2 50%, #fbd3c4 100%);
+  background: linear-gradient(115deg, #fffaf7 10%, #f9ebe6 50%, #f3d6cd 100%);
   position: relative;
   overflow: hidden;
   padding: 32px 34px;
-  border-color: #f5cdbf;
+  border-color: #efd5cd;
   color: var(--dark);
   display: flex;
   align-items: center;
@@ -295,7 +296,7 @@ dialog {
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: var(--teal);
+  color: var(--action);
   font-weight: 620;
   background: #ffffffa8;
   padding: 6px 12px;
@@ -409,7 +410,7 @@ dialog {
 }
 .toggle [aria-pressed="true"] {
   background: var(--surface);
-  color: var(--teal);
+  color: var(--action);
   box-shadow: 0 1px 5px #26262722;
 }
 .chartInfo {
@@ -419,7 +420,7 @@ dialog {
 }
 .chartInfo b {
   font-size: 17px;
-  color: var(--teal);
+  color: var(--action);
   margin-right: 6px;
   letter-spacing: -0.2px;
 }
@@ -479,7 +480,7 @@ dialog {
 }
 .bar[aria-pressed="true"] span {
   font-weight: 700;
-  color: var(--teal);
+  color: var(--action);
 }
 .bar.pred[aria-pressed="true"] i {
   background: repeating-linear-gradient(
@@ -507,7 +508,7 @@ dialog {
   background: var(--bar);
 }
 .textbtn {
-  color: var(--teal);
+  color: var(--action);
   font-size: 13.5px;
   min-height: 32px;
   gap: 7px;
@@ -576,7 +577,7 @@ dialog {
 }
 .t3 {
   background: var(--tint);
-  color: var(--teal);
+  color: var(--action);
 }
 .t1 {
   background: #fdeceb;
@@ -640,7 +641,7 @@ dl div:last-child dt {
   background: var(--tint);
   padding: 16px 18px;
   font-size: 14px;
-  color: var(--teal);
+  color: var(--action);
   font-weight: 450;
   margin: 20px 0;
   line-height: 1.55;
@@ -688,7 +689,7 @@ label {
   width: 38px;
   border-radius: 50%;
   background: var(--surface);
-  color: var(--teal);
+  color: var(--action);
   border: 1px solid var(--edge);
   flex-shrink: 0;
 }
@@ -702,24 +703,24 @@ input[type="range"] {
   border-radius: 12px;
   margin: 26px 0 14px;
   cursor: pointer;
-  accent-color: var(--teal);
+  accent-color: var(--action);
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 23px;
   height: 23px;
   background: var(--surface);
-  border: 6px solid var(--teal);
+  border: 6px solid var(--action);
   border-radius: 100%;
   box-shadow: 0 0 0 2px var(--surface);
 }
 input[type="checkbox"] {
-  accent-color: var(--teal);
+  accent-color: var(--action);
 }
 .outcome {
   padding: 21px;
   background: var(--tint);
-  color: var(--teal);
+  color: var(--action);
   border-radius: 16px;
   margin: 22px 0;
   font-size: 14px;
@@ -759,8 +760,8 @@ details p {
     700 29px Consolas,
     monospace;
   letter-spacing: 2px;
-  color: #e8fbfb;
-  background: #2b2c2e;
+  color: #fff;
+  background: #262626;
   padding: 30px 10px;
   border-radius: 14px;
   margin: 24px 0;
@@ -771,7 +772,7 @@ details p {
     14px "Segoe UI",
     sans-serif;
   letter-spacing: 0;
-  color: #c4d9da;
+  color: #d3d1cc;
 }
 .dial span {
   margin-right: 7px;
@@ -792,11 +793,11 @@ details p {
 }
 .devices button[aria-pressed="true"] {
   background: var(--tint);
-  border-color: var(--teal);
-  color: var(--teal);
+  border-color: var(--action);
+  color: var(--action);
 }
 .devices button:hover {
-  border-color: var(--teal);
+  border-color: var(--action);
 }
 .mark {
   position: absolute;
@@ -805,7 +806,7 @@ details p {
   top: 10px;
   right: 10px;
   border-radius: 50%;
-  background: var(--teal);
+  background: var(--action);
 }
 .cancel {
   display: flex;
@@ -1329,7 +1330,7 @@ dd {
     font-size: 14px;
     gap: 8px;
     align-items: center;
-    color: var(--teal);
+    color: var(--action);
     padding: 13px 10px;
     background: var(--tint);
     border-radius: 10px;
@@ -1464,7 +1465,7 @@ dd {
   color: var(--dark);
 }
 .themeSwitch:hover {
-  border-color: var(--teal);
+  border-color: var(--action);
 }
 .field {
   background: var(--surface);
@@ -1498,14 +1499,14 @@ dd,
   left: calc(50% - 2.5px);
 }
 .quick > button:hover > svg {
-  color: var(--teal);
+  color: var(--action);
   transform: translateX(2px);
 }
 input[type="range"]::-moz-range-thumb {
   box-sizing: border-box;
   width: 23px;
   height: 23px;
-  border: 6px solid var(--teal);
+  border: 6px solid var(--action);
   border-radius: 50%;
   background: var(--surface);
 }
@@ -1569,35 +1570,63 @@ input[type="range"]::-moz-range-thumb {
     padding-inline: 9px;
   }
 }
+@media screen and (forced-colors: none) {
+  header {
+    position: relative;
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 215px;
+    pointer-events: none;
+    background:
+      repeating-radial-gradient(
+        circle at 72% -190px,
+        transparent 0 50px,
+        #00000026 108px,
+        transparent 110px
+      ),
+      var(--band);
+  }
+  .intro h1,
+  .intro .date {
+    color: #fff;
+  }
+}
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    background: #151617;
-    --ink: #f3f3f4;
+    background: #171615;
+    --ink: #f3f2ef;
     --dark: #ffffff;
-    --secondary: #cbccd0;
-    --muted: #b0b1b6;
-    --surface: #212224;
-    --subtle: #2c2e31;
-    --line: #3b3d41;
+    --secondary: #cdcbc6;
+    --muted: #b3b0aa;
+    --surface: #242322;
+    --subtle: #302f2d;
+    --line: #403e3b;
     --brand: #ff8d80;
-    --teal: #86d6d7;
-    --tint: #1d3a3c;
-    --edge: #3f6365;
-    --track: #4c5559;
-    --fieldEdge: #8d9097;
+    --action: #9cc4f0;
+    --tint: #22344a;
+    --edge: #456384;
+    --track: #55534f;
+    --fieldEdge: #a3a09a;
     --error: #ffa397;
     --cost: #ffa397;
     --costTint: #47201d;
     --saving: #8fe0a0;
     --savingTint: #1c3f27;
-    --bar: #4a9fa1;
-    --selected: #9be6e7;
-    --stripe: #26474a;
-    --pattern: #72b9bb;
-    --paid: #5cbcbe;
-    --planned: #9fb4bb;
+    --bar: #5d93cf;
+    --selected: #b5d5f7;
+    --stripe: #2a3d52;
+    --pattern: #7fb0e3;
+    --paid: #5d93cf;
+    --planned: #b4c3d3;
     --due: #ff6b5c;
+    --band: linear-gradient(100deg, #5e120d, #8e170d 32%, #7a2230 66%, #54173b);
   }
   [data-theme="dark"] :focus-visible {
     outline-color: #ffcf82;
@@ -1672,7 +1701,7 @@ input[type="range"]::-moz-range-thumb {
     fill: #102e37;
   }
   [data-theme="dark"] .roomView {
-    background: radial-gradient(ellipse at center, #3a5d61, #1d3a3c);
+    background: radial-gradient(ellipse at center, #45423e, #302f2d);
   }
   [data-theme="dark"] .roomView iframe {
     filter: brightness(0.83) saturate(0.95);
