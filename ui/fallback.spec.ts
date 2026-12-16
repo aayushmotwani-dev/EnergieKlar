@@ -1,14 +1,10 @@
-import { test, expect } from "./offline";
+import { test, expect, unityPage } from "./offline";
 for (const failure of ["error", "timeout"])
   test("local controls survive WebGL " + failure, async ({ page }) => {
     await page.clock.install();
     await page.route("http://localhost:43992/**", (route) => {
       const url = new URL(route.request().url());
-      if (url.pathname === "/")
-        return route.fulfill({
-          path: "dist/EnergieKlar.html",
-          contentType: "text/html",
-        });
+      if (url.pathname === "/") return route.fulfill(unityPage());
       return route.fulfill({
         contentType: "text/html",
         body:
@@ -25,6 +21,9 @@ for (const failure of ["error", "timeout"])
     }
     await expect(page.getByText(/Unity nicht verfügbar/)).toBeVisible();
     await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Lokale 3D-Ansicht" }),
+    ).toHaveAttribute("aria-pressed", "true");
     await page.getByLabel("Trockengänge verringern").click();
     await page.getByText("In Prognose übernehmen").click();
     await expect(page.locator(".heroSum")).toContainText("92,44");
@@ -40,10 +39,7 @@ test("low memory devices keep the portable apartment without loading Unity", asy
   await page.route("http://localhost:43994/**", (route) => {
     requests.push(new URL(route.request().url()).pathname);
     if (requests.at(-1) !== "/") return route.abort();
-    return route.fulfill({
-      path: "dist/EnergieKlar.html",
-      contentType: "text/html",
-    });
+    return route.fulfill(unityPage());
   });
   await page.goto("http://localhost:43994/?unity=1");
   await page.locator("nav button").nth(4).click();
@@ -52,5 +48,6 @@ test("low memory devices keep the portable apartment without loading Unity", asy
     "Lokale 3D-Ansicht",
   );
   await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(page.locator(".roomEngine")).toHaveCount(0);
   expect(requests.some((p) => p.startsWith("/Room/"))).toBe(false);
 });

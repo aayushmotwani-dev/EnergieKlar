@@ -40,6 +40,10 @@
   height: 100%;
   border: 0;
 }
+.roomEngine {
+  width: fit-content;
+  margin-top: 10px;
+}
 .roomControls,
 .roomControls label {
   display: flex;

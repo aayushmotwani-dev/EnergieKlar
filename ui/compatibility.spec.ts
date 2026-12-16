@@ -1,4 +1,4 @@
-import { test, expect } from "./offline";
+import { test, expect, unityPage } from "./offline";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -58,18 +58,34 @@ test("a slow Unity load can be cancelled without losing a draft", async ({
 }) => {
   await page.route("http://localhost:43993/**", (route) => {
     if (new URL(route.request().url()).pathname === "/")
-      return route.fulfill({
-        path: "dist/EnergieKlar.html",
-        contentType: "text/html",
-      });
+      return route.fulfill(unityPage());
     return route.fulfill({ contentType: "text/html", body: "<p>Loading</p>" });
   });
   await page.goto("http://localhost:43993/?unity=1");
   await page.getByRole("navigation").getByText("Energie-Labor").click();
   await page.getByLabel("Trockengänge verringern").click();
-  await page.getByText("Ohne Unity fortfahren").click();
+  await page.getByRole("button", { name: "Lokale 3D-Ansicht" }).click();
   await expect(page.locator("iframe")).toHaveCount(0);
-  await expect(page.getByText(/Lokale 3D-Ansicht/)).toBeVisible();
+  await expect(page.locator(".ekRoom small")).toContainText(
+    "Lokale 3D-Ansicht",
+  );
   await page.getByText("In Prognose übernehmen").click();
   await expect(page.locator(".heroSum")).toContainText("92,44");
+});
+
+test("pages without a Unity player never offer it", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route("http://localhost:43995/**", (route) => {
+    requests.push(new URL(route.request().url()).pathname);
+    return route.fulfill({
+      path: "dist/EnergieKlar.html",
+      contentType: "text/html",
+    });
+  });
+  await page.goto("http://localhost:43995/?unity=1");
+  await page.locator("nav button").nth(4).click();
+  await expect(page.locator(".roomView canvas")).toBeVisible();
+  await expect(page.locator(".roomEngine")).toHaveCount(0);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  expect(requests.some((p) => p.startsWith("/Room/"))).toBe(false);
 });

@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) · **English**
 
-**[Open the live demo](https://aayushmotwani-dev.github.io/EnergieKlar/)** · No sign-in or installation required. The demo uses fictional data and the portable 3D view.
+**[Open the live demo](https://aayushmotwani-dev.github.io/EnergieKlar/)** · No sign-in or installation required. The demo uses fictional data. Energy Lab can also show the apartment in Unity WebGL.
 
 The app opens in German on first use. Select **English** (**EN** on smaller screens) at the top. Switching languages keeps your current screen, entries and forecast. Your browser remembers the language when local storage is available.
 
@@ -35,7 +35,11 @@ Increasing the payment spreads the same annual cost over the remaining months. R
 
 Choose an appliance in **Your apartment** on the overview to open **Energy Lab** with it selected. The room also opens automatically in the lab. Click the dryer, washing machine, TV or lamp. Adjust the view with **Viewing angle**. Hover with a mouse or pen to see weekly use. The thicker green outline marks the selection. The four buttons below the room provide the same selection by keyboard. You can experiment with several devices before applying the changes.
 
-![Apartment with two laundry appliances, a TV, a floor lamp and a camera angle control](docs/apartment.png)
+![The mouse points at appliances in the apartment and selects them with a click](docs/interaction.gif)
+
+The live demo offers two views below the room. **Local 3D view** appears at once. **Unity WebGL** downloads about 17 MB on the first click.
+
+[View Energy Lab at full size](docs/apartment.png)
 
 ## How the forecast works
 
@@ -51,7 +55,7 @@ The model assumes a single import meter and a fixed tariff. It excludes feed-in,
 
 ## Run locally
 
-Tested on Windows with Node.js 24 and Google Chrome.
+Tested on Windows with Node.js 24.
 
 ```sh
 npm ci
@@ -66,7 +70,7 @@ npx playwright install chromium firefox webkit
 npm run test:ui
 ```
 
-The build runs TypeScript checks and 29 Vitest tests, then creates `dist/EnergieKlar.html`. Playwright runs Chromium, Firefox, WebKit and the iPhone 13 and Pixel 5 profiles. Set `EK_BROWSER=chrome` for installed Chrome. Set `EK_INTER_FILE` to a local Inter TTF to test that face when it is unavailable on the system. They cover the main screens at viewport widths from 320 to 1,440 pixels, both themes, language switching, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge.
+The build runs TypeScript checks and 29 Vitest tests, then creates `dist/EnergieKlar.html`. Playwright runs Chromium, Firefox, WebKit and the iPhone 13 and Pixel 5 profiles. Set `EK_BROWSER=chrome` for installed Chrome. Set `EK_INTER_FILE` to a local Inter TTF to test that face when it is unavailable on the system. They cover the main screens at viewport widths from 320 to 1,440 pixels, both themes, language switching, keyboard navigation, validation, the 3D picker and the embedded player’s message contract. The tests use a simulated Unity loader for the bridge. On every push to `main`, [GitHub Actions](.github/workflows/test.yml) runs the build and all browser tests and keeps the screenshots.
 
 ## Architecture
 
@@ -81,7 +85,7 @@ The build runs TypeScript checks and 29 Vitest tests, then creates `dist/Energie
 
 ### Optional Unity build
 
-The portable demo runs independently of Unity. The Unity 6000.5.3f1 Play Mode check verifies the 3,026-triangle mesh, shader, camera and all 12 combinations of appliance and viewing angle. The separate [WebGL test](scripts/test-webgl.mjs) loads the exported player in Chrome at widths of 320, 390 and 1,440 pixels. It switches languages, selects each appliance in the scene, checks that the buttons and angle slider change the rendered image while the page has focus, and verifies the €92.44 forecast.
+The portable demo runs independently of Unity. The Unity 6000.5.3f1 Play Mode check verifies the 3,026-triangle mesh, shader, camera and all 12 combinations of appliance and viewing angle. The separate [WebGL test](scripts/test-webgl.mjs) loads the exported player at widths of 320, 390 and 1,440 pixels. It has passed in Chromium, Firefox and WebKit and with the iPhone 13 and Pixel 5 profiles. It switches languages, selects each appliance in the scene, checks that the buttons and angle slider change the rendered image while the page has focus, and verifies the €92.44 forecast.
 
 1. In Unity Hub, choose **Add → Add project from disk** and select the `Unity/` folder inside this repository. Open it with Unity **6000.5.3f1** and Web Build Support installed.
 2. Open [Wohnung.unity](Unity/Assets/Wohnung.unity) and press Play. The apartment appears at runtime. To run the [scene check](Unity/Assets/Editor/EnergyRoomCheck.cs), exit Play Mode and choose **EnergieKlar → Test apartment in Play Mode**. It checks all four appliance targets at three camera angles, verifies the shader and mesh, and writes the result to `Unity/Logs/RoomCheck.txt`. A successful run saves the camera view to `Unity/Logs/Apartment.png`.
@@ -95,7 +99,18 @@ node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 
-Append `/?unity=1` to the local preview origin and open the apartment. The label **Unity WebGL** indicates a ready player. If the player fails, loses its graphics context or times out, the local 3D view takes over. Choose **Continue without Unity** to switch immediately. If the browser also blocks canvas rendering, use the device buttons below the room. These changes preserve your current selections.
+Open the local preview address, go to **Energy Lab** and choose **Unity WebGL**. Adding `/?unity=1` starts Unity there without the click. If the player fails, loses its graphics context or times out, the local 3D view takes over. Choose **Local 3D view** to switch back at any time. If the browser also blocks canvas rendering, use the device buttons below the room. These changes preserve your current selections.
+
+### Publish the live demo
+
+```sh
+npm run deploy
+npm run deploy -- --push
+```
+
+The first command builds the app and collects the files in `site/`. It needs a current Unity build. The script prints the list and stops if a file is missing or not allowed. Only `--push` publishes the folder to the `gh-pages` branch.
+
+### Edit the apartment
 
 To edit the apartment, change [room.mjs](Unity/Tools/room.mjs), regenerate the mesh and synchronize the copy used by the browser.
 
@@ -110,4 +125,4 @@ The [German study guide](research/Studienleitfaden.html) is a blank template for
 
 [Third-party notices](NOTICE.txt) cover the bundled libraries and icons.
 
-**Browser and memory support** · The build targets Chrome and Edge 107+, Firefox 104+ and Safari 16+. Devices reporting 2 GB of memory or less stay on the portable renderer. For the WebGL test set `EK_ENGINE` to `webkit`, `firefox` or `chromium`. Optionally use `EK_DEVICE` with `iPhone 13` for WebKit or `Pixel 5` for Chromium. Device profiles are simulations.
+**Browser and memory support** · The build targets Chrome and Edge 107+, Firefox 104+ and Safari 16+. Devices reporting 2 GB of memory or less stay on the portable renderer. For the WebGL test set `EK_ENGINE` to `webkit`, `firefox` or `chromium`. Optionally use `EK_DEVICE` with `iPhone 13` for WebKit or `Pixel 5` for Chromium. Device profiles are simulations. The app has not been checked on real phones, in Safari or in Edge yet.

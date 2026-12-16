@@ -1,4 +1,4 @@
-import { test, expect } from "./offline";
+import { test, expect, unityPage } from "./offline";
 import { resolve, join } from "node:path";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -11,7 +11,10 @@ test("generated host relays selections and rejects unrelated messages", async ({
   const build = join(tmp, "Unity/Build/Room/Build");
   mkdirSync(build, { recursive: true });
   mkdirSync(join(tmp, "dist"), { recursive: true });
-  writeFileSync(join(tmp, "dist/index.html"), "");
+  writeFileSync(
+    join(tmp, "dist/index.html"),
+    '<!doctype html><html lang="de">',
+  );
   for (const suffix of ["data", "framework.js", "wasm"])
     writeFileSync(join(build, "Room." + suffix), "");
   const plugin = readFileSync(
@@ -43,11 +46,7 @@ test("generated host relays selections and rejects unrelated messages", async ({
   });
   await page.route("http://localhost:43991/**", (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === "/")
-      return route.fulfill({
-        path: resolve("dist/EnergieKlar.html"),
-        contentType: "text/html",
-      });
+    if (path === "/") return route.fulfill(unityPage());
     if (!["/Room/host.html", "/Room/Build/Room.loader.js"].includes(path))
       return route.abort();
     return route.fulfill({
@@ -57,8 +56,9 @@ test("generated host relays selections and rejects unrelated messages", async ({
         : "text/html",
     });
   });
-  await page.goto("http://localhost:43991/?unity=1");
+  await page.goto("http://localhost:43991/");
   await page.getByRole("navigation").getByText("Energie-Labor").click();
+  await page.getByRole("button", { name: "Unity WebGL" }).click();
   await expect(page.locator("iframe")).toBeVisible();
   const room = page.frameLocator("iframe");
   await expect(room.locator("body")).toHaveAttribute("data-state", "dryer-19");

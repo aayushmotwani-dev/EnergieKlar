@@ -53,8 +53,9 @@ try {
         errors.push(m.text().slice(0, 400));
     });
     try {
-      await page.goto(host.resolvedUrls.local[0] + "?unity=1");
+      await page.goto(host.resolvedUrls.local[0]);
       await page.getByRole("navigation").getByText("Energie-Labor").click();
+      await page.getByRole("button", { name: "Unity WebGL" }).click();
       await expect(page.locator(".ekRoom small")).toContainText("Unity WebGL", {
         timeout: 50000,
       });

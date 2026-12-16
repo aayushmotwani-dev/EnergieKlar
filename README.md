@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](README.en.md)
 
-**[Live-Demo im Browser öffnen](https://aayushmotwani-dev.github.io/EnergieKlar/)** · Ohne Anmeldung oder Installation. Die Demo verwendet fiktive Daten und die portable 3D-Ansicht.
+**[Live-Demo im Browser öffnen](https://aayushmotwani-dev.github.io/EnergieKlar/)** · Ohne Anmeldung oder Installation. Die Demo verwendet fiktive Daten. Im Energie-Labor lässt sich die Wohnung zusätzlich mit Unity WebGL anzeigen.
 
 **Was ändert sich an meiner Stromrechnung, wenn ich mehr vorauszahle oder weniger verbrauche?** EnergieKlar zeigt beides am selben fiktiven Haushalt. Der Prototyp verbindet eine Jahresprognose mit einem interaktiven 3D-Modell der Wohnung.
 
@@ -31,7 +31,11 @@ Die erste Änderung verteilt die Zahlung anders. Nur die beiden anderen verände
 
 Auf der Übersicht öffnet ein Klick auf ein Gerät direkt das **Energie-Labor** mit diesem Gerät. Dort ist die Wohnung sofort sichtbar. Mit **Blickwinkel** lässt sich der Blickwinkel ändern. Ein Klick auf Trockner, Waschmaschine, Fernseher oder Stehlampe öffnet die passenden Einstellungen. Mit der Maus oder einem Stift sehen Sie den Namen und den Verbrauch pro Woche. Ein dicker grüner Rand zeigt die Auswahl. Die vier Gerätetasten unter der Wohnung ermöglichen dieselbe Auswahl per Tastatur. Erst „In Prognose übernehmen“ ändert die Übersicht.
 
-![Interaktive Wohnung mit ausgewähltem Wäschetrockner und Blickwinkelregler](docs/wohnung.png)
+![Die Maus zeigt auf Geräte in der Wohnung und wählt sie per Klick aus](docs/bedienung.gif)
+
+In der Live-Demo stehen unter der Wohnung zwei Ansichten zur Wahl. **Lokale 3D-Ansicht** ist sofort da. **Unity WebGL** lädt beim ersten Klick rund 17 MB nach.
+
+[Energie-Labor in voller Größe ansehen](docs/wohnung.png)
 
 ### Wie die Prognose rechnet
 
@@ -43,7 +47,7 @@ Auf der Übersicht öffnet ein Klick auf ein Gerät direkt das **Energie-Labor**
 
 ## Lokale Entwicklung
 
-Getestet mit Node.js 24 und Chrome unter Windows. Im Projektstamm ausführen.
+Getestet mit Node.js 24 unter Windows. Im Projektstamm ausführen.
 
 ```sh
 npm ci
@@ -58,7 +62,7 @@ npx playwright install chromium firefox webkit
 npm run test:ui
 ```
 
-Die aktuelle portable Fassung liegt nach dem Build in `dist/EnergieKlar.html`. Die Tests prüfen unter anderem den Sprachwechsel, beide Farbmodi, Fensterbreiten von 320 bis 1.440 Pixeln, Tastaturbedienung, Eingabefehler, Szenariowechsel, Rundung und die Auswahl im Raum. Der Test für die Kommunikation mit dem eingebetteten Player simuliert die Gegenstelle.
+Die aktuelle portable Fassung liegt nach dem Build in `dist/EnergieKlar.html`. Die Tests prüfen unter anderem den Sprachwechsel, beide Farbmodi, Fensterbreiten von 320 bis 1.440 Pixeln, Tastaturbedienung, Eingabefehler, Szenariowechsel, Rundung und die Auswahl im Raum. Der Test für die Kommunikation mit dem eingebetteten Player simuliert die Gegenstelle. Bei jedem Push auf `main` führt [GitHub Actions](.github/workflows/test.yml) den Build und alle Browsertests aus und speichert die Screenshots.
 
 ## Unity und WebGL
 
@@ -75,9 +79,18 @@ node scripts/test-webgl.mjs
 npm run preview -- --host 127.0.0.1
 ```
 
-Die angezeigte lokale Adresse mit `/?unity=1` öffnen und das Energie-Labor aufrufen. Sobald der eingebettete Player bereit ist, erscheint „Unity WebGL“. Bei einem Ladefehler oder Verlust des WebGL-Kontexts wechselt die Demo zur lokalen Ansicht. Über **Ohne Unity fortfahren** ist der Wechsel auch sofort möglich. Wenn der Browser die 3D-Ansicht blockiert, bleiben die Gerätetasten nutzbar. Ohne JavaScript zeigt die HTML-Datei eine kurze Zusammenfassung. Die Anwendung akzeptiert Auswahlmeldungen ausschließlich aus dem erwarteten Fenster derselben Herkunft mit passender Versionsnummer und gültiger Geräte-ID.
+Die angezeigte lokale Adresse öffnen, das Energie-Labor aufrufen und **Unity WebGL** wählen. Mit `/?unity=1` startet Unity dort ohne Klick. Bei einem Ladefehler oder Verlust des WebGL-Kontexts wechselt die Demo zur lokalen Ansicht. Über **Lokale 3D-Ansicht** ist der Wechsel jederzeit möglich. Wenn der Browser die 3D-Ansicht blockiert, bleiben die Gerätetasten nutzbar. Ohne JavaScript zeigt die HTML-Datei eine kurze Zusammenfassung. Die Anwendung akzeptiert Auswahlmeldungen ausschließlich aus dem erwarteten Fenster derselben Herkunft mit passender Versionsnummer und gültiger Geräte-ID.
 
-**Prüfstand** · Der [WebGL-Test](scripts/test-webgl.mjs) lädt den exportierten Unity-Player in Chrome bei 320, 390 und 1.440 Pixeln Fensterbreite. Er prüft den Sprachwechsel, die vier Geräte, die Reaktion auf die Gerätetasten und den Blickwinkel sowie die Prognose von 92,44 €. Die HTML-Datei enthält die portable 3D-Ansicht. Der Unity-Quellcode liegt im Ordner [Unity](Unity/).
+**Prüfstand** · Der [WebGL-Test](scripts/test-webgl.mjs) lädt den exportierten Unity-Player bei 320, 390 und 1.440 Pixeln Fensterbreite. Er lief mit Chromium, Firefox und WebKit sowie den Profilen iPhone 13 und Pixel 5 ohne Fehler. Er prüft den Sprachwechsel, die vier Geräte, die Reaktion auf die Gerätetasten und den Blickwinkel sowie die Prognose von 92,44 €. Die HTML-Datei enthält die portable 3D-Ansicht. Der Unity-Quellcode liegt im Ordner [Unity](Unity/).
+
+### Live-Demo veröffentlichen
+
+```sh
+npm run deploy
+npm run deploy -- --push
+```
+
+Der erste Befehl baut die App und legt die Dateien in `site/` ab. Er braucht einen aktuellen Unity-Build. Das Skript zeigt die Liste an und bricht ab, wenn eine Datei fehlt oder nicht erlaubt ist. Erst `--push` veröffentlicht den Ordner auf dem Branch `gh-pages`.
 
 ### Modell bearbeiten
 
@@ -96,4 +109,4 @@ node -e "require('node:fs').copyFileSync('Unity/Assets/Resources/Room.json','src
 
 Eigenständiger UX- und Softwareprototyp mit fiktiven Daten.
 
-**Browser und Speicher** · Der Build zielt auf Chrome und Edge ab 107, Firefox ab 104 und Safari ab 16. Bei höchstens 2 GB gemeldetem Gerätespeicher bleibt die lokale Ansicht aktiv. Für den WebGL-Test kann man `EK_ENGINE` auf `webkit`, `firefox` oder `chromium` setzen. `EK_DEVICE` wählt bei Bedarf `iPhone 13` mit WebKit oder `Pixel 5` mit Chromium. Geräteprofile sind Simulationen.
+**Browser und Speicher** · Der Build zielt auf Chrome und Edge ab 107, Firefox ab 104 und Safari ab 16. Bei höchstens 2 GB gemeldetem Gerätespeicher bleibt die lokale Ansicht aktiv. Für den WebGL-Test kann man `EK_ENGINE` auf `webkit`, `firefox` oder `chromium` setzen. `EK_DEVICE` wählt bei Bedarf `iPhone 13` mit WebKit oder `Pixel 5` mit Chromium. Geräteprofile sind Simulationen. Auf echten Handys, in Safari und in Edge wurde die App noch nicht geprüft.

@@ -152,6 +152,15 @@ function paint(canvas: HTMLCanvasElement, yaw: number) {
     },
   };
 }
+// The deployed site marks its page when it ships the Unity player.
+const unityAvailable = () => {
+  const { deviceMemory } = navigator as Navigator & { deviceMemory?: number };
+  return (
+    "unity" in document.documentElement.dataset &&
+    location.protocol !== "file:" &&
+    (deviceMemory === undefined || deviceMemory > 2)
+  );
+};
 export default function Room({
   id,
   pick,
@@ -173,7 +182,12 @@ export default function Room({
   const [angle, turn] = useState(19),
     [visible, reveal] = useState(!compact),
     [canvasFailed, setCanvasFailed] = useState(false),
-    [portable, setPortable] = useState(false),
+    [canTry, setTry] = useState(
+      () =>
+        !compact &&
+        unityAvailable() &&
+        new URLSearchParams(location.search).get("unity") === "1",
+    ),
     [engine, mode] = useState<"local" | "loading" | "unity" | "failed">(
       "local",
     );
@@ -274,14 +288,6 @@ export default function Room({
     sync();
     return () => observer.disconnect();
   }, [engine]);
-  const memory = (navigator as Navigator & { deviceMemory?: number })
-    .deviceMemory;
-  const canTry =
-    !compact &&
-    !portable &&
-    (memory === undefined || memory > 2) &&
-    location.protocol !== "file:" &&
-    new URLSearchParams(location.search).get("unity") === "1";
   useEffect(() => {
     if (!local) {
       clear();
@@ -325,6 +331,10 @@ export default function Room({
     if (!canTry) return;
     let valid = true;
     mode("loading");
+    const fail = () => {
+      mode("failed");
+      setTry(false);
+    };
     function receive(ev: MessageEvent) {
       if (
         !valid ||
@@ -346,11 +356,10 @@ export default function Room({
         mode("unity");
       }
       if (ev.data?.type === "ek:error" && Object.keys(ev.data).length === 1) {
-        clearTimeout(timer);
-        mode("failed");
+        fail();
       }
     }
-    const timer = window.setTimeout(() => mode("failed"), 45000);
+    const timer = window.setTimeout(fail, 45000);
     window.addEventListener("message", receive);
     return () => {
       valid = false;
@@ -451,7 +460,7 @@ export default function Room({
             {t("Gerät anklicken", "Click an appliance")}
           </span>
         )}
-        {canTry && engine !== "failed" && (
+        {canTry && (
           <iframe
             ref={frame}
             title={t("Unity · Wohnung", "Unity · Apartment")}
@@ -470,6 +479,31 @@ export default function Room({
         </p>
       ) : (
         <>
+          {unityAvailable() && (
+            <div
+              className="toggle roomEngine"
+              role="group"
+              aria-label={t("3D-Ansicht", "3D view")}
+            >
+              <button
+                type="button"
+                aria-pressed={!canTry}
+                onClick={() => {
+                  setTry(false);
+                  mode("local");
+                }}
+              >
+                {t("Lokale 3D-Ansicht", "Local 3D view")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={canTry}
+                onClick={() => setTry(true)}
+              >
+                Unity WebGL
+              </button>
+            </div>
+          )}
           <div className="roomControls">
             <strong aria-live="polite">{label}</strong>
             {(!canvasFailed || engine === "unity") && (
@@ -510,18 +544,6 @@ export default function Room({
                 "· Select an appliance in the room or below.",
               )}
             </small>
-          )}
-          {canTry && (engine === "loading" || engine === "unity") && (
-            <button
-              type="button"
-              className="textbtn"
-              onClick={() => {
-                setPortable(true);
-                mode("local");
-              }}
-            >
-              {t("Ohne Unity fortfahren", "Continue without Unity")}
-            </button>
           )}
         </>
       )}

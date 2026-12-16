@@ -1,5 +1,12 @@
 // Run from the repository root after npm run build and EnergyBuild.Build.
-import { cpSync, existsSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import { markUnity } from "./unity-marker.mjs";
 const source = "Unity/Build/Room/Build";
 if (!existsSync("dist/index.html") || !existsSync(source))
   throw Error("Build the app and Unity WebGL player first.");
@@ -100,3 +107,7 @@ async function run(){
 run().catch(fallback)
 </script></html>`;
 writeFileSync("dist/Room/host.html", host);
+writeFileSync(
+  "dist/index.html",
+  markUnity(readFileSync("dist/index.html", "utf8")),
+);
