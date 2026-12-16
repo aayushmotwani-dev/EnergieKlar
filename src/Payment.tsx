@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { maxMonthlyCents, parseEuro, scenario, type Plan } from "./energy";
+import {
+  maxMonthlyCents,
+  parseEuro,
+  scenario,
+  sliderMax,
+  type Plan,
+} from "./energy";
 import { useLocale } from "./locale";
 import { Rows } from "./Rows";
 import { Primary } from "./Primary";
@@ -20,8 +26,14 @@ export function Payment({
   const { t, en, money, euros, amount, balance } = useLocale();
 
   const [draft, edit] = useState((monthly / 100).toFixed(2));
-  function choose(n: number) {
+  // The scale only grows. Shrinking it would move the thumb during a drag.
+  const [max, grow] = useState(sliderMax(Math.max(f.next, monthly)));
+  function change(n: number) {
     set(n);
+    grow(Math.max(max, sliderMax(n)));
+  }
+  function choose(n: number) {
+    change(n);
     edit((n / 100).toFixed(2));
   }
   const changeBy = monthly - scenario.currentMonthlyCents;
@@ -55,14 +67,7 @@ export function Payment({
           label={t("Monatsbetrag", "Monthly amount")}
           unit="€"
           n={monthly}
-          max={Math.min(
-            maxMonthlyCents,
-            Math.max(
-              16000,
-              Math.ceil(f.next / 1000) * 1000,
-              Math.ceil(monthly / 1000) * 1000,
-            ),
-          )}
+          max={max}
           step={100}
           onChange={choose}
         />
@@ -88,7 +93,7 @@ export function Payment({
             const s = e.target.value;
             edit(s);
             const v = parseEuro(s);
-            if (v !== null && v <= maxMonthlyCents) set(v);
+            if (v !== null && v <= maxMonthlyCents) change(v);
           }}
         />
         {error && (

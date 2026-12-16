@@ -67,13 +67,14 @@ try {
       for (const [name, x, y] of [
         ["Waschmaschine", 0.37, 0.54],
         ["Fernseher", 0.63, 0.43],
-        ["Beleuchtung", 0.824, 0.42],
+        ["Beleuchtung", 0.79, 0.42],
         ["Wäschetrockner", 0.25, 0.515],
       ]) {
         const position = { x: bounds.width * x, y: bounds.height * y };
         if (profile) await room.tap({ position });
         else await room.click({ position, delay: 120 });
-        await expect(label).toHaveText(name);
+        // A start logo would leave the first click unanswered for two seconds.
+        await expect(label).toHaveText(name, { timeout: 1500 });
       }
       // Verify that the player renders changes while keyboard focus stays outside its iframe.
       await page.mouse.move(0, 0);
@@ -114,6 +115,20 @@ try {
       await page.getByRole("button", { name: "Deutsch", exact: true }).click();
       await expect(room).toHaveAttribute("aria-label", "Wohnung");
       await page.getByLabel("Trockengänge verringern").click();
+      if (!profile) {
+        await room.hover();
+        const top = await page.evaluate(() => scrollY);
+        await page.mouse.wheel(0, 200);
+        await expect
+          .poll(() => page.evaluate(() => scrollY), {
+            message: "The wheel scrolls the page over Unity",
+          })
+          .toBeGreaterThan(top);
+        await room.focus();
+        // Firefox stops once on the frame document.
+        for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
+        await expect(page.locator("iframe")).not.toBeFocused();
+      }
       await page.getByText("In Prognose übernehmen").click();
       await expect(page.locator(".heroSum")).toContainText("92,44");
       expect(errors).toEqual([]);

@@ -20,7 +20,7 @@ Lieber offline? [EnergieKlar.html herunterladen](https://github.com/aayushmotwan
 - **3D-Wohnung in zwei Techniken:** Eine schnelle Ansicht ohne 3D-Bibliothek ist sofort da. Auf Wunsch lädt die Live-Demo dieselbe Wohnung mit Unity WebGL.
 - **Für alle bedienbar:** Tastatur, Screenreader-Texte, heller und dunkler Modus, hoher Kontrast, reduzierte Bewegung und Druckansicht.
 - **Läuft auch, wenn etwas fehlt:** Fällt Unity oder die 3D-Grafik aus, bleiben alle Funktionen über Knöpfe nutzbar.
-- **Automatisch geprüft:** 29 Unit-Tests und 56 Browsertests in fünf Browserprofilen bei jedem Push.
+- **Automatisch geprüft:** 31 Unit-Tests und 64 Browsertests in fünf Browserprofilen bei jedem Push, darunter Zufallstests mit wilden Klicks und Eingaben.
 
 **Technik:** React 19 · TypeScript · Vite · Unity 6 (C#, WebGL) · Vitest · Playwright · GitHub Actions
 
@@ -78,6 +78,8 @@ npm run test:ui
 ```
 
 Der Build prüft die Typen, führt die Unit-Tests aus und erstellt `dist/EnergieKlar.html`. Die Browsertests laufen in Chromium, Firefox, WebKit und den simulierten Geräten iPhone 13 und Pixel 5, bei Breiten von 320 bis 1.440 Pixeln. [GitHub Actions](.github/workflows/test.yml) führt beides bei jedem Push auf `main` aus und speichert die Screenshots.
+
+Der [Zufallstest](ui/monkey.spec.ts) klickt, tippt und zieht ohne Plan. Danach vergleicht er alle Beträge mit den Formeln. `EK_STEPS` bestimmt die Zahl der Aktionen pro Lauf, `EK_SEED` den Startwert.
 
 Mit `EK_BROWSER=chrome` oder `EK_BROWSER=msedge` nutzt das Chromium-Profil den installierten Browser. `EK_INTER_FILE` gibt für die Schriftprüfung eine lokale Inter-TTF an.
 

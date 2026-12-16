@@ -396,6 +396,8 @@
           )
             return;
           db = d;
+          // Notes without consent are not kept.
+          db.people = db.people.map((p) => (p.consent ? p : blank()));
           draw();
           $("status").textContent = "Protokoll geladen.";
         } catch {

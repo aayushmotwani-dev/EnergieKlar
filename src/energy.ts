@@ -152,10 +152,14 @@ export function project(reading: number, monthly: number, uses: Uses) {
   };
 }
 export type Plan = ReturnType<typeof project>;
+// A trailing separator stays valid while the cents are being typed.
 export function parseEuro(s: string) {
-  if (!/^\d{1,8}([.,]\d{1,2})?$/.test(s.trim())) return null;
-  return Math.round(Number(s.replace(",", ".")) * 100);
+  const amount = s.replace(/^[\s€]+|[\s€]+$/g, "");
+  if (!/^\d{1,8}([.,]\d{0,2})?$/.test(amount)) return null;
+  return Math.round(Number(amount.replace(",", ".")) * 100);
 }
+export const sliderMax = (cents: number) =>
+  Math.min(maxMonthlyCents, Math.max(16000, Math.ceil(cents / 1000) * 1000));
 function message(value: unknown, type: string, nullable: boolean) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;

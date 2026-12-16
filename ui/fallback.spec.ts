@@ -17,7 +17,10 @@ for (const failure of ["error", "timeout"])
     await page.getByRole("navigation").getByText("Energie-Labor").click();
     if (failure === "timeout") {
       await expect(page.getByText(/Unity lädt/)).toBeVisible();
-      await page.clock.fastForward(46000);
+      // Slow connections get three minutes before the player is given up.
+      await page.clock.fastForward(170000);
+      await expect(page.getByText(/Unity lädt/)).toBeVisible();
+      await page.clock.fastForward(11000);
     }
     await expect(page.getByText(/Unity nicht verfügbar/)).toBeVisible();
     await expect(page.locator("iframe")).toHaveCount(0);

@@ -38,6 +38,16 @@ import { Primary } from "./Primary";
 import { Rows } from "./Rows";
 import "./style.css";
 
+const slugs = [
+  "uebersicht",
+  "rechnung",
+  "abschlag",
+  "zaehlerstand",
+  "energie-labor",
+];
+// Other anchors, such as the skip link, return -1 and leave the page as it is.
+const linkedPage = () => slugs.indexOf(location.hash.slice(1) || slugs[0]);
+
 function App() {
   const { t, money, decimal, rate, lang } = useLocale();
   const bar = useRef<HTMLDivElement>(null);
@@ -56,7 +66,7 @@ function App() {
     t("Energie-Labor", "Energy Lab"),
   ];
 
-  const [page, setPage] = useState(0),
+  const [page, setPage] = useState(() => Math.max(0, linkedPage())),
     [reading, setReading] = useState(demoReading),
     [monthly, setMonthly] = useState<number>(scenario.currentMonthlyCents),
     [uses, setUses] = useState<Uses>({ ...defaults });
@@ -99,6 +109,15 @@ function App() {
   const [hint, setHint] = useState(true);
   const dismiss = () => setHint(false);
   function go(i: number, appliance: ApplianceId = "dryer") {
+    if (i !== page)
+      try {
+        history.pushState(null, "", "#" + slugs[i]);
+      } catch {
+        /* Some sandboxed previews have no history. */
+      }
+    show(i, appliance);
+  }
+  function show(i: number, appliance: ApplianceId = "dryer") {
     // Render first, so an open dialog is closed before the heading takes focus.
     flushSync(() => {
       if (i === 4) selectInitial(appliance);
@@ -107,6 +126,16 @@ function App() {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }
+  useEffect(() => {
+    const back = () => {
+      const i = linkedPage();
+      if (i < 0 || i === page) return;
+      open("");
+      show(i);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [page]);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;

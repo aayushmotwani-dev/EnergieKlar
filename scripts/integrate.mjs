@@ -25,13 +25,19 @@ const config = {
   codeUrl: byExt(".wasm"),
   productName: "EnergieKlar",
   companyName: "EnergieKlar",
-  productVersion: "0.3.0",
+  productVersion: "0.3.1",
 };
 const loader = byExt(".loader.js");
 cpSync(source, "dist/Room/Build", { recursive: true });
 const host = `<!doctype html><html lang="de"><meta charset="utf-8"><title>EnergieKlar · Wohnung</title>
-<style>body{margin:0;background:#e1f4e9}canvas{display:block;width:100vw;height:100vh}</style>
+<style>body{margin:0;background:#e1f4e9}canvas{display:block;width:100vw;height:100vh;touch-action:manipulation}</style>
 <canvas id="view" tabindex="0" aria-label="Wohnung"></canvas>
+<script>
+// Unity would block scrolling and the Tab key. The player needs only the mouse,
+// and browsers turn a tap into mouse events.
+for(const type of ["wheel","keydown","keypress","keyup","touchstart","touchmove","touchend","touchcancel"])
+ window.addEventListener(type,event=>event.stopImmediatePropagation(),{capture:true,passive:true})
+</script>
 <script src="${loader}"></script>
 <script>
 const emit=data=>parent.postMessage(data,location.origin)

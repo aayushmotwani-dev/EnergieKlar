@@ -197,7 +197,7 @@ public sealed class EnergyRoom : MonoBehaviour
         PositionCamera();
         var pos=Input.mousePosition;
         if(!view.pixelRect.Contains(pos)){ Hover(null);return; }
-        var id=PointAt(view.ScreenPointToRay(pos),pointerEnabled && Input.touchCount==0);
+        var id=PointAt(view.ScreenPointToRay(pos),pointerEnabled);
         if(Input.GetMouseButtonDown(0) && id!=null) Choose(id);
     }
 #if !UNITY_WEBGL || UNITY_EDITOR

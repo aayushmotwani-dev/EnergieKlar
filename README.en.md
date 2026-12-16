@@ -20,7 +20,7 @@ Prefer offline? [Download EnergieKlar.html](https://github.com/aayushmotwani-dev
 - **One 3D apartment, two techniques:** a fast view without a 3D library appears at once. The live demo can also load the same apartment in Unity WebGL.
 - **Usable by everyone:** keyboard, screen reader texts, light and dark mode, high contrast, reduced motion and a print view.
 - **Works when something is missing:** if Unity or 3D graphics fail, every feature stays available through buttons.
-- **Tested automatically:** 29 unit tests and 56 browser tests in five browser profiles on every push.
+- **Tested automatically:** 31 unit tests and 64 browser tests in five browser profiles on every push, including random clicks and input.
 
 **Built with:** React 19 · TypeScript · Vite · Unity 6 (C#, WebGL) · Vitest · Playwright · GitHub Actions
 
@@ -78,6 +78,8 @@ npm run test:ui
 ```
 
 The build checks the types, runs the unit tests and creates `dist/EnergieKlar.html`. The browser tests run in Chromium, Firefox, WebKit and the simulated iPhone 13 and Pixel 5, at widths from 320 to 1,440 pixels. [GitHub Actions](.github/workflows/test.yml) runs both on every push to `main` and keeps the screenshots.
+
+The [random test](ui/monkey.spec.ts) clicks, types and drags without a plan, then compares every amount with the formulas. `EK_STEPS` sets the number of actions per run and `EK_SEED` the starting value.
 
 With `EK_BROWSER=chrome` or `EK_BROWSER=msedge` the Chromium profile uses the installed browser. `EK_INTER_FILE` points the font test to a local Inter TTF.
 

@@ -1,4 +1,5 @@
 import { test, expect } from "./offline";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 const url = pathToFileURL(resolve("dist/EnergieKlar.html")).href;
@@ -226,4 +227,88 @@ test("moderation guide keeps anonymous notes through export and reimport", async
     "Lokaler Funktionstest",
   );
   await expect(page.locator("#stats")).toContainText("2 von 6");
+  // A file edited by hand must not bring back notes without consent.
+  const notes = JSON.parse(readFileSync(await download.path(), "utf8"));
+  notes.people[0].consent = false;
+  page.on("dialog", (d) => d.accept());
+  await page.locator("#load").setInputFiles({
+    name: "edited.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(notes)),
+  });
+  await expect(page.locator("#stats")).toContainText("1 von 6");
+  await page.locator("#consent").check();
+  await expect(page.locator("article textarea").first()).toHaveValue("");
+});
+
+test("the payment slider follows the mouse after a large typed amount", async ({
+  page,
+}) => {
+  await page.getByText("Abschlag prüfen").click();
+  await page.locator("#euro").fill("500");
+  const slider = page.getByRole("slider");
+  const box = (await slider.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width - 12, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++)
+    await page.mouse.move(box.x + box.width * (1 - i / 50) - 12, y);
+  await page.mouse.up();
+  const euros = Number(await slider.inputValue()) / 100;
+  expect(euros).toBeGreaterThan(380);
+  expect(euros).toBeLessThan(420);
+});
+test("typing cents never shows an error on the way", async ({ page }) => {
+  await page.getByText("Abschlag prüfen").click();
+  const field = page.locator("#euro");
+  await field.fill("");
+  for (const key of "85,50") {
+    await field.pressSequentially(key);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  }
+  await expect(field).toHaveValue("85,50");
+  await field.fill("96,00 €");
+  await expect(page.locator(".outcome")).toContainText("Ausgeglichen");
+});
+test("the browser history moves between screens and keeps the values", async ({
+  page,
+}) => {
+  const title = page.getByRole("heading", { level: 1 });
+  await page.getByText("Abschlag prüfen").click();
+  await page.getByText(/96,00.*übernehmen/).click();
+  await page.getByRole("navigation").getByText("Zählerstand").click();
+  await page.getByLabel("Hilfe zur Demo").click();
+  await page.goBack();
+  await expect(title).toHaveText("Abschlag planen");
+  await expect(title).toBeFocused();
+  await expect(page.locator("dialog")).toBeHidden();
+  await expect(page.locator(".outcome")).toContainText("0,00");
+  await page.goBack();
+  await expect(title).toHaveText("Stromübersicht");
+  await page.goForward();
+  await expect(title).toHaveText("Abschlag planen");
+  await page.getByText("Zum Inhalt").focus();
+  await page.keyboard.press("Enter");
+  await expect(title).toHaveText("Abschlag planen");
+  await page.reload();
+  await expect(title).toHaveText("Stromübersicht");
+  await page.getByRole("navigation").getByText("Rechnung").click();
+  await page.reload();
+  await expect(title).toHaveText("Jahresrechnung 2025");
+});
+test("the minus button keeps the keyboard focus at zero", async ({ page }) => {
+  await page.getByRole("navigation").getByText("Energie-Labor").click();
+  const less = page.getByLabel("Trockengänge verringern");
+  await less.focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Enter");
+  await expect(page.locator(".control strong")).toHaveText("0 Trockengänge");
+  await expect(less).toBeFocused();
+  await expect(less).toBeDisabled();
+});
+test("page translators leave the bilingual app alone", async ({ page }) => {
+  await expect(page.locator("html")).toHaveAttribute("translate", "no");
+  await expect(page.locator("meta[name=google]")).toHaveAttribute(
+    "content",
+    "notranslate",
+  );
 });

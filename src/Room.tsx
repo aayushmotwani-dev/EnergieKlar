@@ -359,7 +359,8 @@ export default function Room({
         fail();
       }
     }
-    const timer = window.setTimeout(fail, 45000);
+    // The local view stays usable meanwhile, so slow connections get time.
+    const timer = window.setTimeout(fail, 180000);
     window.addEventListener("message", receive);
     return () => {
       valid = false;

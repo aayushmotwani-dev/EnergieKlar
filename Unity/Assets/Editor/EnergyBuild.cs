@@ -28,6 +28,8 @@ public static class EnergyBuild
         EnergyRoom.Read();
         PlayerSettings.productName="EnergieKlar";
         PlayerSettings.companyName="EnergieKlar";
+        // The logo would cover the room and swallow the first clicks.
+        PlayerSettings.SplashScreen.show=false;
         PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Disabled;
         PlayerSettings.WebGL.dataCaching=false;
         PlayerSettings.WebGL.nameFilesAsHashes=false;

@@ -27,7 +27,7 @@ export function Counter({
             label + " verringern",
             "Decrease " + label.toLowerCase(),
           )}
-          disabled={n <= 0}
+          aria-disabled={n <= 0}
           onClick={() => clamp(n - step)}
         >
           <Minus />
@@ -35,7 +35,7 @@ export function Counter({
         <strong>{unit === "€" ? money(n) : decimal(n) + " " + unit}</strong>
         <button
           aria-label={t(label + " erhöhen", "Increase " + label.toLowerCase())}
-          disabled={n >= max}
+          aria-disabled={n >= max}
           onClick={() => clamp(n + step)}
         >
           <Plus />

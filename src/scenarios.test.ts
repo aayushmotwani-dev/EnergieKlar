@@ -8,7 +8,9 @@ import {
   meterStart,
   future,
   parseEuro,
+  sliderMax,
   installment,
+  maxMonthlyCents,
   meterError,
   july,
   forecast,
@@ -77,8 +79,38 @@ describe("scenarios", () => {
     expect(parseEuro("0.01")).toBe(1);
     expect(parseEuro("0")).toBe(0);
   });
+  it("accepts amounts that are half typed or copied from the app", () => {
+    for (const s of [
+      "85",
+      "85,",
+      "85.",
+      "85,0",
+      "€85.00",
+      "85,00\u00a0€",
+      " 85 ",
+    ])
+      expect(parseEuro(s), s).toBe(8500);
+  });
+  it("gives the payment slider room for every allowed amount", () => {
+    expect(sliderMax(0)).toBe(16000);
+    expect(sliderMax(16000)).toBe(16000);
+    expect(sliderMax(16001)).toBe(17000);
+    expect(sliderMax(maxMonthlyCents)).toBe(maxMonthlyCents);
+    expect(sliderMax(99999999)).toBe(maxMonthlyCents);
+  });
   it("rejects invalid monetary values", () => {
-    for (const n of ["-2", "1e4", "1.235", "€10", "", "1,2.0"])
+    for (const n of [
+      "-2",
+      "1e4",
+      "1.235",
+      "1.000,00",
+      "",
+      "€",
+      ",",
+      "1,2.0",
+      "8 5",
+      "123456789",
+    ])
       expect(parseEuro(n)).toBeNull();
   });
   it("allows settlement without another payment", () => {
