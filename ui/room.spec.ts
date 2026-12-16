@@ -8,7 +8,6 @@ for (const width of [1440, 390, 320])
     page.on("pageerror", (err) => errors.push(err.message));
     await page.goto(pathToFileURL(resolve("dist/EnergieKlar.html")).href);
     await page.getByRole("navigation").getByText("Energie-Labor").click();
-    await page.getByText("Gerät in 3D auswählen").click();
     const canvas = page.locator(".roomView canvas");
     await expect(canvas).toBeVisible();
     await page.waitForFunction(
@@ -50,3 +49,40 @@ for (const width of [1440, 390, 320])
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
   });
+
+for (const width of [320, 390, 768, 1024, 1440])
+  test("overview opens the chosen appliance at " + width, async ({ page }) => {
+    if (width === 320)
+      await page.addInitScript(() =>
+        Object.defineProperty(window, "IntersectionObserver", {
+          value: undefined,
+        }),
+      );
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(pathToFileURL(resolve("dist/EnergieKlar.html")).href);
+    const c = page.locator(".apartment canvas");
+    await c.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        c.evaluate(
+          (el: HTMLCanvasElement) =>
+            el.getContext("2d")?.getImageData(el.width / 2, el.height / 2, 1, 1)
+              .data[3],
+        ),
+      )
+      .toBe(255);
+    const box = await c.boundingBox();
+    if (!box) throw Error("Apartment missing");
+    await c.click({ position: { x: box.width * 0.63, y: box.height * 0.43 } });
+    await expect(page.locator(".devices [aria-pressed=true]")).toHaveText(
+      "Fernseher",
+    );
+    await expect(page.locator(".roomHint")).toHaveCount(0);
+  });
+test("first-use hint and fallback controls", async ({ page }) => {
+  await page.goto(pathToFileURL(resolve("dist/EnergieKlar.html")).href);
+  await page.locator(".apartment button").click();
+  await expect(page.locator(".roomHint")).toBeVisible();
+  await page.locator(".devices button").nth(1).press("Enter");
+  await expect(page.locator(".roomHint")).toHaveCount(0);
+});

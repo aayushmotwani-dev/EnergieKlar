@@ -103,7 +103,7 @@ test("monthly consumption, accessible data table and details", async ({
 test("keyboard, help and accessible controls", async ({ page }) => {
   await page.getByLabel("Hilfe zur Demo").click();
   await page.getByText("Zum Energie-Labor").click();
-  await page.getByRole("slider").press("ArrowLeft");
+  await page.getByRole("slider", { name: "Trockengänge" }).press("ArrowLeft");
   await expect(page.locator(".outcome")).toContainText("11,56");
   await page.getByText("Änderungen verwerfen").click();
   await page.getByText("Abschlag prüfen").click();

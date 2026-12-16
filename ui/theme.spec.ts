@@ -78,7 +78,6 @@ test("all five screens fit in dark mode across phone, tablet and desktop breakpo
       "Energie-Labor",
     ].entries()) {
       await nav(page, name);
-      if (i === 4) await page.getByText("Gerät in 3D auswählen").click();
       const bounds = await page.evaluate(() => {
         const top = document.querySelector(".top")!;
         const logo = document.querySelector(".logo")!.getBoundingClientRect();
@@ -116,7 +115,6 @@ test("touch, orientation changes and appearance preserve appliance choices", asy
     await page.goto(url);
     await page.getByRole("button", { name: "English", exact: true }).tap();
     await nav(page, "Energy Lab");
-    await page.getByText("Select an appliance in 3D").tap();
     await page.locator(".devices").getByText("Washing machine").tap();
     await page.getByLabel("Viewing angle").press("End");
     await theme(page).tap();

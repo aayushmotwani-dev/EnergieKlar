@@ -6,7 +6,11 @@ import "./room.css";
 
 // Software depth buffer for the self-contained file. The mesh, camera and hit IDs
 // are shared with the WebGL build. Render only after a selection or angle change.
-function paint(canvas: HTMLCanvasElement, yaw: number, active: ApplianceId) {
+function paint(
+  canvas: HTMLCanvasElement,
+  yaw: number,
+  active: ApplianceId | null,
+) {
   const W = canvas.width,
     H = canvas.height,
     ctx = canvas.getContext("2d");
@@ -74,13 +78,19 @@ function paint(canvas: HTMLCanvasElement, yaw: number, active: ApplianceId) {
 export default function Room({
   id,
   pick,
+  compact = false,
+  hint,
+  dismiss,
 }: {
-  id: ApplianceId;
+  compact?: boolean;
+  hint: boolean;
+  dismiss: () => void;
+  id: ApplianceId | null;
   pick: (v: ApplianceId) => void;
 }) {
   const { t, lang, device } = useLocale();
   const [angle, turn] = useState(19),
-    [show, open] = useState(false),
+    [visible, reveal] = useState(!compact),
     [canvasFailed, setCanvasFailed] = useState(false),
     [portable, setPortable] = useState(false),
     [engine, mode] = useState<"local" | "loading" | "unity" | "failed">(
@@ -89,12 +99,41 @@ export default function Room({
   const canvas = useRef<HTMLCanvasElement>(null),
     frame = useRef<HTMLIFrameElement>(null);
   const lookup = useRef<ReturnType<typeof paint> | null>(null);
+  const view = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!compact || !view.current) return;
+    let first = 0,
+      second = 0;
+    const schedule = () => {
+      first = requestAnimationFrame(() => {
+        second = requestAnimationFrame(() => reveal(true));
+      });
+    };
+    let observer: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver === "function") {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer?.disconnect();
+          schedule();
+        }
+      });
+      observer.observe(view.current);
+    } else schedule();
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [compact]);
   const canTry =
+    !compact &&
     !portable &&
     location.protocol !== "file:" &&
     new URLSearchParams(location.search).get("unity") === "1";
   useEffect(() => {
-    if (!show || !canvas.current || engine === "unity" || canvasFailed) return;
+    if (!visible || !canvas.current || engine === "unity" || canvasFailed)
+      return;
     try {
       lookup.current = paint(canvas.current, angle, id);
     } catch {
@@ -102,9 +141,9 @@ export default function Room({
       lookup.current = null;
     }
     if (!lookup.current) setCanvasFailed(true);
-  }, [show, angle, id, engine, canvasFailed]);
+  }, [visible, angle, id, engine, canvasFailed]);
   useEffect(() => {
-    if (!show || !canTry) return;
+    if (!canTry) return;
     let valid = true;
     mode("loading");
     function receive(ev: MessageEvent) {
@@ -132,7 +171,7 @@ export default function Room({
       clearTimeout(timer);
       window.removeEventListener("message", receive);
     };
-  }, [show, canTry, pick]);
+  }, [canTry, pick]);
   useEffect(() => {
     if (engine === "unity")
       frame.current?.contentWindow?.postMessage(
@@ -140,35 +179,24 @@ export default function Room({
         location.origin,
       );
   }, [engine, id, angle, lang]);
-  const label = device(id);
+  const label = id ? device(id) : t("Ihre Wohnung", "Your apartment");
   return (
     <div className="ekRoom">
-      <button
-        className="roomToggle"
-        type="button"
-        aria-expanded={show}
-        onClick={() => {
-          mode("local");
-          setCanvasFailed(false);
-          open(!show);
-        }}
+      <div
+        ref={view}
+        className="roomView"
+        onPointerMove={dismiss}
+        onPointerDown={dismiss}
+        hidden={canvasFailed && engine !== "unity"}
       >
-        <span>
-          {show
-            ? t("Wohnung ausblenden", "Hide apartment")
-            : t("Gerät in 3D auswählen", "Select an appliance in 3D")}
-        </span>
-        <span aria-hidden="true">{show ? "−" : "+"}</span>
-      </button>
-      {show && (
-        <>
-          <div className="roomView" hidden={canvasFailed && engine !== "unity"}>
-            <canvas
-              ref={canvas}
-              width="1200"
-              height="700"
-              aria-label={
-                t(
+        <canvas
+          ref={canvas}
+          width="1200"
+          height="700"
+          aria-label={
+            compact
+              ? label
+              : t(
                   "3D-Wohnung. Ausgewählt: ",
                   "3D apartment. Selected appliance: ",
                 ) +
@@ -177,24 +205,40 @@ export default function Room({
                   ". Alternativ die Gerätetasten unter der Wohnung verwenden.",
                   ". You can also use the appliance buttons below the apartment.",
                 )
-              }
-              onClick={(e) => {
-                const target = lookup.current?.(e.clientX, e.clientY);
-                const match = appliances.find((a) => a.id === target);
-                if (match) pick(match.id);
-              }}
-            />
-            {canTry && engine !== "failed" && (
-              <iframe
-                ref={frame}
-                title={t("Unity · Wohnung", "Unity · Apartment")}
-                style={{
-                  visibility: engine === "unity" ? "visible" : "hidden",
-                }}
-                src="./Room/host.html"
-              />
-            )}
-          </div>
+          }
+          onClick={(e) => {
+            const target = lookup.current?.(e.clientX, e.clientY);
+            const match = appliances.find((a) => a.id === target);
+            if (match) {
+              dismiss();
+              pick(match.id);
+            }
+          }}
+        />
+        {hint && !compact && (
+          <span className="roomHint">
+            {t("Gerät anklicken", "Click an appliance")}
+          </span>
+        )}
+        {canTry && engine !== "failed" && (
+          <iframe
+            ref={frame}
+            title={t("Unity · Wohnung", "Unity · Apartment")}
+            style={{
+              visibility: engine === "unity" ? "visible" : "hidden",
+            }}
+            src="./Room/host.html"
+          />
+        )}
+      </div>
+      {compact ? (
+        <p>
+          {canvasFailed
+            ? t("3D-Ansicht nicht verfügbar", "3D view unavailable")
+            : t("Klicken Sie auf ein Gerät", "Click an appliance")}
+        </p>
+      ) : (
+        <>
           <div className="roomControls">
             <strong aria-live="polite">{label}</strong>
             {(!canvasFailed || engine === "unity") && (
@@ -239,7 +283,7 @@ export default function Room({
           {canTry && (engine === "loading" || engine === "unity") && (
             <button
               type="button"
-              className="roomToggle"
+              className="textbtn"
               onClick={() => {
                 setPortable(true);
                 mode("local");

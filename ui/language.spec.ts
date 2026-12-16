@@ -45,7 +45,7 @@ test("language changes keep the selected month, view and open billing terms", as
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page).toHaveTitle(/Understand your electricity bill/);
   await page.getByLabel("Demo help").click();
-  await page.getByText("Open Energy Lab").click();
+  await page.getByRole("dialog").getByText("Open Energy Lab").click();
   await expect(page.locator("h1")).toHaveText("Energy Lab");
 });
 
@@ -89,7 +89,6 @@ test("the selected appliance, draft, angle and totals stay in sync", async ({
   page,
 }) => {
   await nav(page, "Energie-Labor");
-  await page.getByText("Gerät in 3D auswählen").click();
   await page.getByLabel("Trockengänge verringern").click();
   await page.getByLabel("Blickwinkel").press("End");
   await page.locator(".devices").getByText("Waschmaschine").click();
@@ -134,8 +133,6 @@ for (const width of [1440, 1120, 1024, 971, 840, 768, 390, 320])
       "Energy Lab",
     ].entries()) {
       await nav(page, name);
-      if (name === "Energy Lab")
-        await page.getByText("Select an appliance in 3D").click();
       await expect(page.locator("main")).not.toContainText(
         /Übersicht|Zählerstand|Rechnung|Strom|Abschlag|Energie-Labor|Wäsche|Trockengänge|Jahreskosten|Prognose|Blickwinkel|Ersparnis|Monat|kWh im Jahr|Nachzahlung/,
       );

@@ -25,7 +25,6 @@ try {
     try {
       await page.goto(host.resolvedUrls.local[0] + "?unity=1");
       await page.getByRole("navigation").getByText("Energie-Labor").click();
-      await page.getByText("Gerät in 3D auswählen").click();
       await expect(page.locator(".ekRoom small")).toContainText("Unity WebGL", { timeout: 50000 });
       const room = page.frameLocator(".roomView iframe").locator("canvas");
       await room.scrollIntoViewIfNeeded();

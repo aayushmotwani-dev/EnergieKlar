@@ -56,7 +56,6 @@ test("generated host relays selections and rejects unrelated messages", async ({
   });
   await page.goto("http://localhost:43991/?unity=1");
   await page.getByRole("navigation").getByText("Energie-Labor").click();
-  await page.getByText("Gerät in 3D auswählen").click();
   await expect(page.locator("iframe")).toBeVisible();
   const room = page.frameLocator("iframe");
   await expect(room.locator("body")).toHaveAttribute("data-state", "dryer-19");

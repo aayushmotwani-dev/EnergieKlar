@@ -781,6 +781,9 @@ function Meter({
   );
 }
 function Lab({
+  initial,
+  hint,
+  dismiss,
   uses,
   apply,
   go,
@@ -789,13 +792,16 @@ function Lab({
 }: {
   reading: number;
   monthly: number;
+  initial: ApplianceId;
+  hint: boolean;
+  dismiss: () => void;
   uses: Uses;
   apply: (v: Uses) => void;
   go: () => void;
 }) {
   const { t, en, money, decimal, amount, balance, device, unit } = useLocale();
 
-  const [id, pick] = useState<ApplianceId>("dryer"),
+  const [id, pick] = useState<ApplianceId>(initial),
     [draft, update] = useState(uses);
   const a = appliances.find((a) => a.id === id)!,
     year = change(draft, 52),
@@ -808,7 +814,7 @@ function Lab({
     <div className="layout">
       <section className="card">
         <h2>{t("Geräte im Haushalt", "Household appliances")}</h2>
-        <Room id={id} pick={pick} />
+        <Room id={id} pick={pick} hint={hint} dismiss={dismiss} />
         <div className="devices">
           {appliances.map((item) => {
             const Icon = deviceIcons[item.id];
@@ -816,7 +822,10 @@ function Lab({
               <button
                 key={item.id}
                 aria-pressed={id === item.id}
-                onClick={() => pick(item.id)}
+                onClick={() => {
+                  dismiss();
+                  pick(item.id);
+                }}
               >
                 <Icon />
                 {device(item.id)}
@@ -960,7 +969,11 @@ function App() {
     ref = useRef<HTMLDialogElement>(null),
     heading = useRef<HTMLHeadingElement>(null);
   const f = project(reading, monthly, uses);
-  function go(i: number) {
+  const [initial, selectInitial] = useState<ApplianceId>("dryer");
+  const [hint, setHint] = useState(true);
+  const dismiss = () => setHint(false);
+  function go(i: number, appliance: ApplianceId = "dryer") {
+    if (i === 4) selectInitial(appliance);
     setPage(i);
     window.scrollTo(0, 0);
     requestAnimationFrame(() =>
@@ -1086,6 +1099,20 @@ function App() {
             </section>
             <Breakdown f={f} open={() => open("math")} />
             <Chart f={f} />
+            <section className="card apartment">
+              <h2>{t("Ihre Wohnung", "Your apartment")}</h2>
+              <Room
+                compact
+                id={null}
+                pick={(id) => go(4, id)}
+                hint={hint}
+                dismiss={dismiss}
+              />
+              <button className="textbtn" onClick={() => go(4)}>
+                {t("Energie-Labor öffnen", "Open Energy Lab")}{" "}
+                <ArrowRight size={16} />
+              </button>
+            </section>
             <Quick go={go} reading={reading} />
           </div>
         )}
@@ -1098,6 +1125,9 @@ function App() {
         )}
         {page === 4 && (
           <Lab
+            initial={initial}
+            hint={hint}
+            dismiss={dismiss}
             reading={reading}
             monthly={monthly}
             uses={uses}

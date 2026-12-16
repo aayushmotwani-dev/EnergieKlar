@@ -33,7 +33,7 @@ Increasing the payment spreads the same annual cost over the remaining months. R
 
 ## Explore the apartment
 
-Select **Energy Lab → Select an appliance in 3D**. Click the dryer, washing machine, TV or lamp. Adjust the view with **Viewing angle**. The four buttons below the room provide the same selection by keyboard. You can experiment with several devices before applying the changes.
+Choose an appliance in **Your apartment** on the overview to open **Energy Lab** with it selected. The room also opens automatically in the lab. Click the dryer, washing machine, TV or lamp. Adjust the view with **Viewing angle**. The four buttons below the room provide the same selection by keyboard. You can experiment with several devices before applying the changes.
 
 ![Apartment with two laundry appliances, a TV, a floor lamp and a camera angle control](docs/apartment.png)
 

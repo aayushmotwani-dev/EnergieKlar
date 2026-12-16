@@ -29,7 +29,7 @@ Die erste Änderung verteilt die Zahlung anders. Nur die beiden anderen verände
 
 ## Energie-Labor
 
-Unter **Energie-Labor → Gerät in 3D auswählen** lässt sich der Blickwinkel ändern. Ein Klick auf Trockner, Waschmaschine, Fernseher oder Stehlampe öffnet die passenden Einstellungen. Die vier Gerätetasten unter der Wohnung ermöglichen dieselbe Auswahl per Tastatur. Erst „In Prognose übernehmen“ ändert die Übersicht.
+Auf der Übersicht öffnet ein Klick auf ein Gerät direkt das **Energie-Labor** mit diesem Gerät. Dort ist die Wohnung sofort sichtbar. Mit **Blickwinkel** lässt sich der Blickwinkel ändern. Ein Klick auf Trockner, Waschmaschine, Fernseher oder Stehlampe öffnet die passenden Einstellungen. Die vier Gerätetasten unter der Wohnung ermöglichen dieselbe Auswahl per Tastatur. Erst „In Prognose übernehmen“ ändert die Übersicht.
 
 ![Interaktive Wohnung mit ausgewähltem Wäschetrockner und Blickwinkelregler](docs/wohnung.png)
 

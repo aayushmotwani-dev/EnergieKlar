@@ -27,7 +27,6 @@ test("appliance controls work when canvas creation fails", async ({ page }) => {
   });
   await page.goto(file);
   await page.getByRole("navigation").getByText("Energie-Labor").click();
-  await page.getByText("Gerät in 3D auswählen").click();
   await expect(page.getByText(/über die Tasten unten/)).toBeVisible();
   await page.locator(".devices").getByText("Fernseher").click();
   await page.locator(".devices").getByText("Wäschetrockner").click();
@@ -67,7 +66,6 @@ test("a slow Unity load can be cancelled without losing a draft", async ({
   await page.goto("http://localhost:43993/?unity=1");
   await page.getByRole("navigation").getByText("Energie-Labor").click();
   await page.getByLabel("Trockengänge verringern").click();
-  await page.getByText("Gerät in 3D auswählen").click();
   await page.getByText("Ohne Unity fortfahren").click();
   await expect(page.locator("iframe")).toHaveCount(0);
   await expect(page.getByText(/Lokale 3D-Ansicht/)).toBeVisible();

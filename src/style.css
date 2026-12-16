@@ -504,6 +504,20 @@ dialog {
   display: flex;
   flex-direction: column;
 }
+@media (min-width: 831px) {
+  .home .quick {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+  .quick h2 {
+    grid-column: 1/-1;
+  }
+  .home .quick > button + button {
+    border-top: none;
+  }
+}
 .quick h2 {
   margin-bottom: 13px;
 }
@@ -936,14 +950,17 @@ td:first-child {
   .heroSum {
     font-size: 47px;
   }
-  .home .breakdown {
-    grid-row: 3;
-  }
-  .home .chart {
+  .home .apartment {
     grid-row: 2;
   }
-  .home .quick {
+  .home .breakdown {
     grid-row: 4;
+  }
+  .home .chart {
+    grid-row: 3;
+  }
+  .home .quick {
+    grid-row: 5;
   }
   .quick > button {
     gap: 13px;

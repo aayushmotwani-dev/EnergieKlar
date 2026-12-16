@@ -5,6 +5,8 @@ import {
   defaults,
   project,
   demoReading,
+  meterStart,
+  future,
   parseEuro,
   installment,
   meterError,
@@ -13,6 +15,12 @@ import {
   appliances,
 } from "./energy";
 describe("scenarios", () => {
+  it("reconciles an overview appliance choice with the current meter", () => {
+    const draft = { ...defaults, dryer: defaults.dryer - 1 };
+    const f = project(demoReading, 7000, draft);
+    expect(f.kwh).toBe(demoReading - meterStart + future - change(draft).kwh);
+    expect([f.totalCents, f.balanceCents]).toEqual([93244, 9244]);
+  });
   it("starts on 31 August with a consistent chart, meter and balance", () =>
     expect(project(demoReading, 7000, defaults)).toMatchObject({
       toDate: 1521,
