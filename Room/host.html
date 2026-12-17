@@ -44,7 +44,7 @@ window.addEventListener("energie:hover",event=>{
 })
 async function run(){
  const unity=await createUnityInstance(canvas,{
-   ...{"dataUrl":"./Build/Room.data","frameworkUrl":"./Build/Room.framework.js","codeUrl":"./Build/Room.wasm","productName":"EnergieKlar","companyName":"EnergieKlar","productVersion":"0.4.1"},
+   ...{"dataUrl":"./Build/Room.data","frameworkUrl":"./Build/Room.framework.js","codeUrl":"./Build/Room.wasm","productName":"EnergieKlar","companyName":"EnergieKlar","productVersion":"0.5.0"},
    errorHandler:fallback,
    showBanner:(message,type)=>type==="error"?fallback(message):console.warn(message)
  })
