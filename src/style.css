@@ -635,6 +635,16 @@ dl div:last-child dt {
   color: var(--dark);
   font-weight: 630;
 }
+dl + dl {
+  border-top: 1px solid var(--line);
+}
+dl + dl div:last-child {
+  font-size: inherit;
+}
+dl + dl div:last-child dt {
+  color: var(--secondary);
+  font-weight: inherit;
+}
 .tip {
   display: block;
   border-radius: 13px;

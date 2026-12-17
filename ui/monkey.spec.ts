@@ -121,8 +121,8 @@ async function audit(page: Page) {
   expect(monthly).toBeLessThanOrEqual(maxMonthlyCents);
   const plan = project(meter, monthly, uses);
   const balance = Math.abs(plan.balanceCents);
-  expect(cents(await row(1, 0)), "Lab: annual cost").toBe(plan.totalCents);
-  expect(cents(await row(1, 1)), "Lab: balance").toBe(balance);
+  expect(cents(await row(1, 2)), "Lab: balance").toBe(balance);
+  expect(cents(await row(1, 3)), "Lab: annual cost").toBe(plan.totalCents);
   await open(2);
   expect(cents(await row(1, 0)), "Payments: annual cost").toBe(plan.totalCents);
   expect(cents(await row(1, 2)), "Payments: four payments").toBe(monthly * 4);

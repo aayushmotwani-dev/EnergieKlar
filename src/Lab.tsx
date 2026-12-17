@@ -58,6 +58,17 @@ export function Lab({
   const next = project(reading, monthly, draft),
     base = project(reading, monthly, defaults),
     savedCents = base.totalCents - next.totalCents,
+    // Amounts have no sign, so extra cost raises a balance due but lowers a credit.
+    sign =
+      savedCents === 0
+        ? ""
+        : savedCents < 0 === base.balanceCents >= 0
+          ? "+\u00a0"
+          : "−\u00a0",
+    result =
+      rest.kwh >= 0
+        ? t("Ersparnis bis Jahresende", "Savings by year-end")
+        : t("Mehrkosten bis Jahresende", "Extra cost by year-end"),
     yearlyKwh = annualEnergy(a.kwhPerUse, draft[id]),
     diffCents = Math.round(
       Math.abs(diff) * weeks * a.kwhPerUse * tariff.centsPerKwh,
@@ -120,9 +131,7 @@ export function Lab({
           onChange={(n) => update({ ...draft, [id]: n })}
         />
         <div className={"mobileImpact " + tone(-rest.kwh)} aria-live="polite">
-          {rest.kwh >= 0
-            ? t("Ersparnis bis Jahresende", "Savings by year-end")
-            : t("Mehrkosten bis Jahresende", "Extra cost by year-end")}
+          {result}
           <b>{amount(savedCents)}</b>
         </div>
         <p>
@@ -166,9 +175,7 @@ export function Lab({
       <section className="card">
         <h2>{t("Alle vier Geräte", "All four appliances")}</h2>
         <div className={"outcome " + tone(-rest.kwh)} role="status">
-          {rest.kwh >= 0
-            ? t("Ersparnis bis Jahresende", "Savings by year-end")
-            : t("Mehrkosten bis Jahresende", "Extra cost by year-end")}
+          {result}
           <strong>{amount(savedCents)}</strong>
           {decimal(Math.abs(rest.kwh))}{" "}
           {t(`kWh · ${weeks} Wochen`, `kWh · ${weeks} weeks`)}
@@ -176,18 +183,28 @@ export function Lab({
         <Rows
           rows={[
             [
+              t("Bisher: ", "Before: ") + balance(base.balanceCents),
+              amount(base.balanceCents),
+              tone(base.balanceCents),
+            ],
+            [result, sign + amount(savedCents), tone(-savedCents)],
+            [
+              t("Neu: ", "New: ") + balance(next.balanceCents),
+              amount(next.balanceCents),
+              tone(next.balanceCents),
+            ],
+          ]}
+        />
+        <Rows
+          rows={[
+            [
               t("Jahreskosten 2026", "2026 annual cost"),
               money(next.totalCents),
             ],
             [
-              balance(next.balanceCents) + " 2026",
-              amount(next.balanceCents),
-              tone(next.balanceCents),
-            ],
-            [
               year.kwh >= 0
-                ? t("Ersparnis über 52 Wochen", "Savings over 52 weeks")
-                : t("Mehrkosten über 52 Wochen", "Extra cost over 52 weeks"),
+                ? t("Ersparnis pro Jahr", "Savings per year")
+                : t("Mehrkosten pro Jahr", "Extra cost per year"),
               amount(year.cents),
               tone(-year.kwh),
             ],

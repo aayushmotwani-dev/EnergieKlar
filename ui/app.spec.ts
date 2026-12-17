@@ -143,7 +143,22 @@ test("lab applies only the 17-week delta once", async ({ page }) => {
   await page.getByRole("navigation").getByText("Energie-Labor").click();
   await page.getByLabel("Trockengänge verringern").click();
   await expect(page.locator(".outcome")).toContainText("11,56");
-  await expect(page.locator("dl")).toContainText("35,36");
+  await expect(page.locator("dl").first()).toHaveText(
+    /Bisher: Nachzahlung104,00\s€Ersparnis bis Jahresende−\s11,56\s€Neu: Nachzahlung92,44\s€/,
+  );
+  await expect(page.locator("dl").last()).toContainText("35,36");
+  // With a credit, the same saving is added instead.
+  await page.getByRole("navigation").getByText("Abschlag").click();
+  await page.locator("#euro").fill("120");
+  await page.getByRole("navigation").getByText("Energie-Labor").click();
+  await page.getByLabel("Trockengänge verringern").click();
+  await expect(page.locator("dl").first()).toHaveText(
+    /Bisher: Guthaben96,00\s€Ersparnis bis Jahresende\+\s11,56\s€Neu: Guthaben107,56\s€/,
+  );
+  await page.getByRole("navigation").getByText("Abschlag").click();
+  await page.locator("#euro").fill("70");
+  await page.getByRole("navigation").getByText("Energie-Labor").click();
+  await page.getByLabel("Trockengänge verringern").click();
   await page.getByText("In Prognose übernehmen").click();
   await expect(page.locator(".heroSum")).toContainText("92,44");
   await page.getByRole("navigation").getByText("Energie-Labor").click();
