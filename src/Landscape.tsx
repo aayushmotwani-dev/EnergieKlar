@@ -173,7 +173,7 @@ export function Landscape() {
       <path d="M203 176v19l18 3v-20Z" fill="#39393a" />
       <path d="M206 179v13l12 2v-13" fill="#f8cd76" />
       <path d="M192 252v-43l24 4v44Z" fill="#39393a" />
-      <path d="M196 252v-38l16 3v39Z" fill="#ea1b0a" />
+      <path d="M196 252v-38l16 3v39Z" fill="#2f74c7" />
       <path d="M223 215l21 4v25l-21-4Z" fill="#39393a" />
       <path d="M226 219l15 3v18l-15-3Z" fill="#f3c781" />
       <path d="M265 216L316 207V252L265 262Z" fill="#39393a" />

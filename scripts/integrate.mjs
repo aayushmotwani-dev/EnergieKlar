@@ -25,7 +25,7 @@ const config = {
   codeUrl: byExt(".wasm"),
   productName: "EnergieKlar",
   companyName: "EnergieKlar",
-  productVersion: "0.4.1",
+  productVersion: "0.5.0",
 };
 const loader = byExt(".loader.js");
 cpSync(source, "dist/Room/Build", { recursive: true });
