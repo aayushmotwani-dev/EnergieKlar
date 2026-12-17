@@ -6,7 +6,7 @@
 
 EnergieKlar is a web app about the electricity bill of a sample household. It shows how much the household will probably have to pay at the end of the year, and what changes if it pays more in advance or uses less electricity. You can click the appliances in a 3D apartment.
 
-**[Open the live demo](https://aayushmotwani-dev.github.io/EnergieKlar/)** (German and English, no sign-in). Select **English** (**EN** on small screens) at the top.
+**[Open the live demo](https://aayushmotwani-dev.github.io/EnergieKlar/)** (no sign-in). It starts in German. Select **English** (**EN** on small screens) at the top.
 
 The app is also available as a [single HTML file](https://github.com/aayushmotwani-dev/EnergieKlar/releases/latest/download/EnergieKlar.html) of about 0.5 MB that runs without internet access. All data is made up.
 
@@ -16,6 +16,8 @@ The app is also available as a [single HTML file](https://github.com/aayushmotwa
 
 - Forecast for 2026 with annual cost, payments made and the balance due or credit
 - Change the monthly payment, the meter reading or the appliance use and compare the result
+- The Energy Lab shows step by step how the previous balance becomes the new one.
+- Extra costs and a balance due are red, savings and credits are green. The text next to them says the same, so you do not need to tell the colours apart.
 - 3D apartment drawn in the browser without a 3D library. The live demo can also load the same apartment in Unity WebGL.
 - Keyboard and screen reader support, dark mode and a print view
 - If 3D graphics or Unity do not run, you select the appliances with the buttons below.

@@ -6,7 +6,7 @@
 
 EnergieKlar ist eine Web-App zur Stromrechnung eines Beispielhaushalts. Sie zeigt, wie hoch die Nachzahlung am Jahresende voraussichtlich ausfällt und was sich ändert, wenn der Haushalt mehr vorauszahlt oder weniger Strom verbraucht. Die Geräte kann man in einer 3D-Wohnung anklicken.
 
-**[Live-Demo öffnen](https://aayushmotwani-dev.github.io/EnergieKlar/)** (Deutsch und Englisch, ohne Anmeldung)
+**[Live-Demo öffnen](https://aayushmotwani-dev.github.io/EnergieKlar/)** (startet auf Deutsch, oben auf Englisch umschaltbar, ohne Anmeldung)
 
 Die App gibt es auch als [einzelne HTML-Datei](https://github.com/aayushmotwani-dev/EnergieKlar/releases/latest/download/EnergieKlar.html) mit rund 0,5 MB, die ohne Internet läuft. Alle Daten sind erfunden.
 
@@ -16,6 +16,8 @@ Die App gibt es auch als [einzelne HTML-Datei](https://github.com/aayushmotwani-
 
 - Prognose für 2026 mit Jahreskosten, gezahlten Abschlägen und Nachzahlung oder Guthaben
 - Abschlag, Zählerstand und Gerätenutzung ändern und das Ergebnis vergleichen
+- Das Energie-Labor zeigt Schritt für Schritt, wie aus der bisherigen die neue Nachzahlung wird.
+- Mehrkosten und Nachzahlungen sind rot, Ersparnisse und Guthaben grün. Der Text daneben sagt dasselbe, man muss die Farben also nicht unterscheiden können.
 - 3D-Wohnung, die ohne 3D-Bibliothek im Browser gezeichnet wird. In der Live-Demo lässt sich dieselbe Wohnung auch mit Unity WebGL laden.
 - Bedienung mit Tastatur und Screenreader, dunkler Modus und Druckansicht
 - Wenn die 3D-Grafik oder Unity nicht läuft, wählt man die Geräte über die Knöpfe darunter.
